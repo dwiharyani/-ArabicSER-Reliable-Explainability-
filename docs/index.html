@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="An animated, interactive presentation guide to TreeSHAP, Integrated Gradients, and a null-controlled comparison across four Arabic speech emotion corpora." name="description"/>
+<title>Reliable Explainability | Interactive Research Story</title>
+
+
+
+<style>
+/* Layout: one reading column; every instrument breaks out wider, like apparatus inset in a notebook. */
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --sunk:#EDF1F6;
+  --ink:#15293F; --ink-soft:#5A6E85; --ink-faint:#8A9BAE;
+  --line:#DBE3EC; --line-soft:#E9EEF4;
+  --accent:#C2185B; --accent-soft:#FBEDF3;
+  --blue:#a63e6a; --blue-soft:#f8edf2;
+  --good:#2E7D5B; --good-soft:#E6F2EC;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.62;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wide{max-width:980px}
+.col{max-width:720px;width:100%;align-self:center}
+h1,h2,h3,.kicker,button,label,th,.barval,.readout .k,.readout .v{font-family:var(--display)}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.04;font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5rem}
+h2{font-size:clamp(1.35rem,3.4vw,1.75rem);font-weight:700;letter-spacing:-.015em;line-height:1.2;text-wrap:balance;margin:0}
+h3{font-size:1.02rem;font-weight:700;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+.kicker{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sub{color:var(--ink-soft)}
+.small{font-size:.86rem;line-height:1.5}
+
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3.2rem);padding-bottom:2.6rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.hero .wrap{display:flex;flex-direction:column;gap:1rem}
+.lede{font-size:1.1rem;color:var(--ink-soft);max-width:34em}
+.scoreline{display:flex;flex-wrap:wrap;gap:1.6rem;margin-top:.6rem;padding-top:1.2rem;border-top:1px solid var(--line-soft)}
+.score{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.score .v{font-family:var(--mono);font-size:1.6rem;font-weight:600;letter-spacing:-.02em;line-height:1}
+.score .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.v-obs{color:var(--accent)} .v-null{color:var(--blue)} .v-blue{color:var(--blue)}
+
+section{padding-block:2.6rem;border-bottom:1px solid var(--line-soft)}
+section .wrap{display:flex;flex-direction:column;gap:1.05rem}
+.sechead{display:flex;flex-direction:column;gap:.3rem}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:1.1rem 1.15rem;display:flex;flex-direction:column;gap:.6rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:.85rem}
+.two > *{min-width:0}
+.branch-h{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .45rem;border-radius:2px}
+.tag.b{background:var(--blue-soft);color:var(--blue)}
+.tag.a{background:var(--accent-soft);color:var(--accent)}
+.chain{font-family:var(--mono);font-size:.82rem;line-height:1.8}
+.chain i{color:var(--ink-faint);font-style:normal;padding:0 .2em}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl th{font-size:.66rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);text-align:left;padding:0 .55rem .4rem 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:.42rem .55rem .42rem 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.tbl td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;padding-right:1rem}
+.scroller{overflow-x:auto}
+
+.rig{background:var(--sunk);border:1px solid var(--line);border-radius:3px;padding:1.05rem;display:flex;flex-direction:column;gap:.9rem}
+.rig-head{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.readout{display:flex;flex-wrap:wrap;gap:1.3rem}
+.readout .v{font-family:var(--mono);font-size:1.3rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.readout .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.ctrls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button{font-family:var(--display);font-size:.84rem;font-weight:700;color:var(--surface);background:var(--ink);border:1px solid var(--ink);border-radius:2px;padding:.46rem .85rem;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.88}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.axis{font-family:var(--mono);font-size:8.5px;fill:var(--ink-faint)}
+.note{font-size:.8rem;color:var(--ink-faint);line-height:1.5}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider-row{display:flex;flex-direction:column;gap:.3rem}
+.slider-row label{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.toggle{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;width:fit-content}
+.toggle button{border:0;border-radius:0;background:transparent;color:var(--ink-soft);font-size:.78rem;padding:.4rem .7rem}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+
+/* recording card */
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.rec > div{min-width:0}
+.reccell{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.25rem}
+.reccell .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.reccell .v{font-family:var(--display);font-weight:700;font-size:1.02rem;line-height:1.25}
+.verdict{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.28rem .6rem;border-radius:2px}
+.verdict.no{background:var(--accent-soft);color:var(--accent)}
+.verdict.yes{background:var(--good-soft);color:var(--good)}
+
+.bars{display:flex;flex-direction:column;gap:.55rem}
+.barrow{display:grid;grid-template-columns:minmax(0,1fr) 3.4rem;gap:.6rem;align-items:center}
+.barlab{font-size:.84rem;min-width:0}
+.bartrack{height:9px;background:var(--line-soft);border-radius:1px;overflow:hidden;margin-top:.22rem}
+.barfill{height:100%}
+.barval{font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:.45rem}
+li::marker{color:var(--accent)}
+details{border-top:1px solid var(--line-soft);padding-block:.7rem}
+details summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:.95rem;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";color:var(--accent);font-family:var(--mono);margin-right:.5rem}
+details[open] summary::before{content:"\2212"}
+details p{margin-top:.5rem;font-size:.93rem;color:var(--ink-soft)}
+footer{padding-block:2.2rem 3rem;color:var(--ink-faint);font-size:.82rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.orders{display:flex;flex-direction:column}
+.ordrow{display:grid;grid-template-columns:minmax(0,1fr) 4.6rem;gap:.6rem;align-items:center;padding:.42rem 0;border-bottom:1px solid var(--line-soft)}
+.ordrow:last-child{border-bottom:0}
+.ordchain{font-family:var(--mono);font-size:.76rem;display:flex;flex-wrap:wrap;gap:.26rem;align-items:center;min-width:0}
+.step{padding:.14rem .4rem;border-radius:2px;background:var(--surface);border:1px solid var(--line);white-space:nowrap;color:var(--ink-soft)}
+.step.hit{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.ordchain .ar{color:var(--ink-faint)}
+.orddelta{font-family:var(--mono);font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-faint)}
+.orddelta.hit{color:var(--accent);font-weight:600}
+.sumline{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:.6rem;font-family:var(--mono);font-size:.82rem}
+.sumline b{font-family:var(--display)}
+.toggle button[data-f]{min-width:0}
+
+/* Redesigned presentation visual system */
+
+:root{
+  --bg:#ffffff;--surface:#faf8f9;--sunk:#faf8f9;--ink:#142b45;--ink-soft:#344c65;
+  --ink-faint:#52677d;--line:#ddd3d9;--line-soft:#eee8eb;--accent:#6e294c;
+  --accent-soft:#fbeaf1;--blue:#a63e6a;--blue-soft:#f8edf2;--good:#176e5f;
+  --good-soft:#dcefe9;--display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Source Serif 4",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:radial-gradient(ellipse 1100px 520px at 95% 0%,rgba(59,119,190,.12),transparent 78%),var(--bg);font-family:var(--body);font-size:18px;line-height:1.67;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;background-image:linear-gradient(rgba(130,180,235,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(130,180,235,.09) 1px,transparent 1px);background-size:62px 62px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
+::selection{background:#f8e6ee;color:var(--ink)}
+.wrap{max-width:1120px;padding-inline:clamp(20px,4vw,48px)}.wide{max-width:1120px}.col{max-width:880px}
+p{max-width:75ch}strong{color:var(--ink)}em{color:#6b4aa0}
+h1,h2,h3{color:#142b45}h1{font-size:clamp(3.15rem,7vw,6.2rem);line-height:.97;letter-spacing:-.055em}h2{font-size:clamp(2.1rem,4.2vw,3.4rem);line-height:1.08;letter-spacing:-.04em}h3{font-size:1.2rem;line-height:1.3}.kicker{color:var(--blue);font-size:.72rem;letter-spacing:.18em}
+section{padding-block:clamp(4rem,7vw,7.5rem);position:relative;border-bottom:1px solid rgba(134,181,225,.13);scroll-margin-top:68px}
+section .wrap{gap:1.55rem}.sechead{gap:.8rem;max-width:850px}.lede{font-size:clamp(1.17rem,2.15vw,1.42rem);line-height:1.5;color:#344c65}
+.note{font-size:.82rem;color:#344c65;line-height:1.56}.small{font-size:.93rem}.sub{color:var(--ink-soft)}
+.panel,.rig{border:1px solid #ddd3d9;background:linear-gradient(140deg,rgba(255,255,255,.98),rgba(247,250,254,.98));border-radius:22px;padding:clamp(20px,2.8vw,32px);box-shadow:0 16px 50px rgba(31,65,100,.07)}
+.rig{gap:1.3rem;background:linear-gradient(145deg,#faf8f9,#faf8f9);border-radius:24px}.rig-head{align-items:center}
+.two{gap:1.25rem}.panel{gap:1rem}.panel p{font-size:1.01rem}.chain{font-size:.88rem;color:#344c65}.chain i{color:var(--accent)}
+.tag{font-size:.66rem;padding:.35rem .63rem;border-radius:9px}.tag.b{background:#f8edf2;color:#a63e6a}.tag.a{background:#fbeaf1;color:#6e294c}
+.scoreline{gap:2rem;border-top-color:#ddd3d9}.score .v{font-size:clamp(1.7rem,2.6vw,2.3rem)}.score .k{font-size:.66rem;color:#344c65}
+.readout{gap:1.8rem}.readout .v{font-size:clamp(1.4rem,2.5vw,1.85rem)}.readout .k{font-size:.67rem}
+button{background:linear-gradient(125deg,#a63e6a,#a63e6a);color:#ffffff;border-color:transparent;border-radius:10px;padding:.7rem 1.07rem;box-shadow:0 6px 22px rgba(58,157,232,.13);transition:transform .2s,filter .2s,background .2s}
+button:hover{opacity:1;filter:brightness(1.12);transform:translateY(-1px)}button.ghost{background:rgba(226,235,246,.55);color:var(--ink);border:1px solid #ddd3d9;box-shadow:none}
+button:disabled{opacity:.46;cursor:not-allowed;transform:none}.toggle{border-color:#ddd3d9;border-radius:12px}.toggle button{border-radius:0;padding:.54rem .85rem}.toggle button[aria-pressed=true]{color:#ffffff;background:var(--blue)}
+input[type=range]{accent-color:#a63e6a;cursor:pointer}.rec{gap:1rem}.reccell{border-radius:14px;background:#faf8f9;padding:1.1rem}.reccell .k{color:#344c65}.reccell .v{font-size:1.12rem}
+.barrow{grid-template-columns:minmax(0,1fr) 4rem;gap:.8rem}.bartrack{height:12px;border-radius:99px;background:#f0eaed}.barfill{border-radius:99px;transition:width .5s ease}
+.tbl td{padding:.74rem .7rem .74rem 0}.tbl th{color:#344c65}.tbl td,.tbl th{border-color:#ddd3d9}.scroller{width:100%}.tbl{font-size:.95rem}
+.orders .ordrow{padding:.67rem 0;border-color:#ddd3d9}.step{background:#faf8f9;border-color:#ddd3d9;border-radius:8px;padding:.25rem .5rem}.step.hit{background:#fbeaf1;color:#6e294c;border-color:#6e294c}.orddelta.hit{color:#6e294c}
+.sumline{border-color:#ddd3d9;padding-top:1rem}details{border-color:#ddd3d9}details summary{font-size:1rem;padding:.25rem 0}details p{font-family:var(--body)}
+.site-nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);border-bottom:1px solid rgba(156,205,248,.18);backdrop-filter:blur(16px)}
+.site-nav .navinner{max-width:1440px;margin:auto;padding:0 clamp(16px,3vw,36px);height:66px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.brand{font:700 .88rem var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:.65rem;white-space:nowrap;color:var(--ink);text-decoration:none}.brand-icon{height:28px;width:28px;border-radius:9px;background:conic-gradient(from 40deg,#6e294c,#6b4aa0,#a63e6a,#6e294c);box-shadow:0 0 25px rgba(96,206,254,.26)}
+.navlinks{display:flex;align-items:center;gap:.18rem;overflow-x:auto;scrollbar-width:none}.navlinks a{color:#344c65;text-decoration:none;white-space:nowrap;font:600 .72rem var(--display);padding:.51rem .7rem;border-radius:8px;transition:background .2s,color .2s}.navlinks a.active,.navlinks a:hover{background:#f8edf2;color:#a63e6a}
+.navtools{display:flex;gap:.6rem;flex-shrink:0}.navtools button{font-size:.76rem;padding:.53rem .8rem}.progress-line{height:2px;background:#f0eaed}.progress-line div{height:100%;width:0;background:linear-gradient(90deg,#a63e6a,#6e294c);transition:width .15s}
+.hero{position:relative;padding:clamp(5rem,8vw,8rem) 0 clamp(4rem,7vw,6.5rem);min-height:650px;background:radial-gradient(ellipse 850px 600px at 83% 38%,rgba(68,104,202,.09),transparent 65%),linear-gradient(145deg,#faf8f9,#ffffff 76%);border-bottom:1px solid #ddd3d9;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-10%;top:8%;width:min(52vw,700px);height:min(52vw,700px);border:1px solid rgba(130,184,242,.12);border-radius:50%;box-shadow:0 0 0 48px rgba(130,184,242,.026),0 0 0 96px rgba(130,184,242,.025);pointer-events:none}
+.hero .wrap.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:clamp(28px,5vw,80px);align-items:center;position:relative;z-index:1}.hero h1{max-width:11ch}.gradtext{background:linear-gradient(100deg,#a63e6a,#6b4aa0 42%,#6e294c);background-clip:text;-webkit-background-clip:text;color:transparent}.hero-lede{margin-top:1.2rem;max-width:30em}.hero .scoreline{margin-top:2rem}.hero .kicker{margin-bottom:1rem;display:block}
+.hero-visual{min-height:410px;background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(240,246,252,.98));border:1px solid #ddd3d9;border-radius:30px;position:relative;padding:28px;box-shadow:0 35px 110px rgba(31,65,100,.09);overflow:hidden}.hero-visual::before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;left:10%;top:-32%;background:#d79ab5;filter:blur(115px);opacity:.19}
+.visual-k{font:600 .65rem var(--mono);letter-spacing:.12em;color:#a63e6a;text-transform:uppercase}.visual-title{font:700 1.2rem var(--display);margin-top:.3rem}.wave-container{height:145px;position:relative;display:flex;align-items:center;margin:1.2rem 0;border-top:1px dashed #ddd3d9;border-bottom:1px dashed #ddd3d9}.wave-container svg{filter:drop-shadow(0 0 10px rgba(33,103,165,.12))}.wave-stroke{stroke:#a63e6a;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 8;animation:wave-run 9s linear infinite}.wave-fill{stroke:#c99aaf;stroke-width:1;fill:none;opacity:.48}
+.vbranches{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vbranch{border:1px solid #ddd3d9;border-radius:15px;background:#faf8f9;padding:14px}.vbranch .label{font:600 .65rem var(--mono);color:#a63e6a}.vbranch strong{display:block;font:700 .96rem var(--display);margin-top:.3rem}.vbranch .status{display:flex;align-items:center;gap:.4rem;margin-top:.65rem;font:600 .68rem var(--mono);color:#344c65}.dot{height:7px;width:7px;display:inline-block;border-radius:50%;background:#6e294c;box-shadow:0 0 0 4px rgba(255,125,168,.15);animation:pulse 2.2s infinite}.dot.blue{background:#a63e6a;box-shadow:0 0 0 4px rgba(110,200,255,.15)}
+.hero-stamp{font:600 .7rem var(--mono);color:#344c65;margin-top:1.3rem}.scroll-cue{display:inline-flex;gap:.5rem;align-items:center;margin-top:1.8rem;color:#a63e6a;text-decoration:none;font:700 .86rem var(--display)}.scroll-cue svg{height:18px;width:18px;animation:float 1.8s infinite}
+.explainer-timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}.timeline-item{position:relative;border:1px solid #ddd3d9;border-radius:18px;background:#faf8f9;padding:1.1rem;min-height:190px}.timeline-item::after{content:"→";position:absolute;right:-1rem;top:38%;font:700 1.4rem var(--display);color:var(--accent);z-index:2}.timeline-item:last-child::after{display:none}.timeline-item .num{display:block;font:700 .72rem var(--mono);color:var(--blue);margin-bottom:1rem}.timeline-item strong{display:block;font:700 1.1rem var(--display);line-height:1.15}.timeline-item p{margin-top:.5rem;color:#344c65;font:.85rem/1.45 var(--body)}
+.scenario{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}.scenario .center{text-align:center;font:800 1.1rem var(--display);color:#a63e6a}.scenario .answer{font:700 1.5rem var(--display);padding:.9rem 1.1rem;background:#faf8f9;border-radius:14px;color:#142b45;margin:.7rem 0}.scenario .why{font:600 .93rem var(--display);color:#344c65}
+.mot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.mot-grid .panel{min-height:240px}.mot-num{font:700 2.1rem var(--display);color:#a63e6a}.mot-grid h3{font-size:1.18rem}.mot-grid p{font-size:.95rem;color:var(--ink-soft)}
+.insight{padding:1.05rem 1.3rem;border-left:3px solid var(--accent);background:rgba(255,117,171,.075);border-radius:0 14px 14px 0;font:600 1.02rem/1.55 var(--display)}.insight.blue{border-left-color:var(--blue);background:rgba(101,216,254,.07)}.insight.green{border-left-color:var(--good);background:rgba(119,230,179,.07)}
+.pills{display:flex;flex-wrap:wrap;gap:.6rem}.pill{font:600 .72rem var(--mono);border:1px solid #ddd3d9;border-radius:999px;padding:.38rem .72rem;color:#a63e6a;background:rgba(40,88,120,.07)}
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.arch .panel{position:relative;min-height:245px;min-width:0}.arch-step{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;min-width:0;margin-top:.25rem;color:#a63e6a;font:700 .9rem var(--mono)}.arch-step span{padding:.34rem .55rem;background:#f8edf2;border-radius:8px}.arch-arrow{color:#6e294c}.arch .panel ul{margin-top:1rem}.legend{display:flex;gap:1.3rem;flex-wrap:wrap;font:.8rem var(--mono);color:#344c65}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--blue);vertical-align:middle;margin-right:5px}.legend i.pink{background:var(--accent)}
+.explain-intro{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}.explain-intro .panel{min-height:180px}.explain-intro p{font-size:.96rem;color:var(--ink-soft)}
+.steps-inline{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.steps-inline .panel{background:#faf8f9;padding:1.25rem}.steps-inline strong{font:700 1rem var(--display)}.steps-inline p{font-size:.9rem;margin-top:.45rem;color:var(--ink-soft)}
+.result-columns{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.result-panel{border:1px solid #ddd3d9;border-radius:24px;background:linear-gradient(145deg,#faf8f9,#faf8f9);padding:1.4rem;min-width:0}.result-panel h3{margin-bottom:.2rem;font-size:1.2rem}.result-panel .type{font:600 .68rem var(--mono);letter-spacing:.13em;text-transform:uppercase;margin-bottom:1rem;color:var(--blue)}.result-panel.ig .type{color:var(--accent)}.result-panel .mini-stat{font:700 2rem var(--display);color:var(--blue);margin-top:1rem}.result-panel.ig .mini-stat{color:var(--accent)}.result-panel .mini-desc{font:.85rem var(--mono);color:var(--ink-soft)}
+.results-rows{display:grid;gap:1rem;margin-top:1.25rem}.result-row{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.5fr) 3.5rem;gap:.8rem;align-items:center}.result-label{font:600 .77rem/1.2 var(--display);color:#344c65}.result-rail{height:13px;background:#f0eaed;border-radius:99px;overflow:hidden}.result-fill{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#a63e6a,#a63e6a);transition:width 1.1s cubic-bezier(.2,.75,.2,1)}.ig .result-fill{background:linear-gradient(90deg,#AB477D,#6e294c)}.result-pct{font:700 .76rem var(--mono);text-align:right;color:#142b45}
+.select-row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.select-row label{font:700 .82rem var(--display);color:#344c65}.select-row select{border:1px solid #ddd3d9;background:#f8edf2;color:var(--ink);border-radius:10px;padding:.6rem .8rem;font:600 .88rem var(--display);min-width:180px}
+.key-results{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.key-results .panel{padding:1.2rem}.key-results strong.big{display:block;font:700 clamp(1.7rem,3vw,2.5rem) var(--display);color:var(--blue)}.key-results .pink{color:var(--accent)!important}.key-results .green{color:var(--good)!important}.key-results p{font-size:.9rem;color:var(--ink-soft);line-height:1.4}
+.anecdote{font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:-.015em;color:#142b45}.divider-arrow{text-align:center;font-size:1.8rem;color:var(--accent)}
+.story-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:1120px;margin:0 auto;padding:24px clamp(20px,4vw,48px);border-top:1px solid #ddd3d9}.story-nav a{font:700 .84rem var(--display);color:#a63e6a;text-decoration:none}.story-nav a:hover{text-decoration:underline}
+.section-index{font:700 .72rem var(--mono);color:#a63e6a;letter-spacing:.1em}
+.callout-stat{border:1px solid #ddd3d9;background:radial-gradient(ellipse at 10% 0%,rgba(74,139,183,.14),transparent 60%),#faf8f9;border-radius:20px;padding:1.4rem}.callout-stat .p{font:700 2.9rem/1 var(--display);letter-spacing:-.045em;color:#a63e6a}.callout-stat .k{font:600 .79rem var(--mono);color:#344c65;margin-top:.5rem}
+.btn-extras{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.btn-extras .ghost{font-size:.76rem}
+.story-end{border-top:1px solid #ddd3d9;background:radial-gradient(ellipse 800px 300px at 50% 0%,rgba(91,133,199,.16),transparent),#ffffff}.story-end .wrap{padding-block:5rem 6rem}.story-end h2{font-size:clamp(2.2rem,4.7vw,4.2rem)}
+.caption-strong{font:700 .82rem var(--mono);color:#344c65}.data-provenance{font:400 .84rem/1.55 var(--body);color:#344c65}
+footer{background:#ffffff;border-top:1px solid #ddd3d9;padding:2.3rem 0}.footer-inner{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}.footer-inner .small{font-size:.75rem;color:#52677d;max-width:55ch}
+.pink{color:var(--accent)}.blue-text{color:var(--blue)}.green-text{color:var(--good)}
+.present-float{position:fixed;right:22px;bottom:22px;z-index:200;display:none;gap:.55rem;align-items:center;padding:.55rem;background:#ffffff;border:1px solid #ddd3d9;border-radius:15px;box-shadow:0 20px 50px #eadfe5}.present-float span{font:600 .7rem var(--mono);color:#344c65;min-width:48px;text-align:center}.present-float button{font-size:.9rem;padding:.55rem .8rem}
+body.presenting{overflow:hidden}body.presenting .site-nav .navlinks{display:none}body.presenting .hero,body.presenting section{display:none}body.presenting .hero.active-presentation,body.presenting section.active-presentation{display:flex;height:calc(100dvh - 68px);min-height:0;overflow-y:auto;align-items:flex-start;padding-top:clamp(20px,5vh,70px);padding-bottom:70px}body.presenting .hero.active-presentation{align-items:center}body.presenting .present-float{display:flex}body.presenting footer{display:none}body.presenting .reveal{opacity:1!important;transform:none!important}
+html.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}html.js .reveal.inview{opacity:1;transform:none}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,115,155,.025);opacity:.64}}@keyframes wave-run{to{stroke-dashoffset:-180}}@keyframes float{50%{transform:translateY(5px)}}
+@media(max-width:950px){.hero .wrap.hero-grid{grid-template-columns:1fr}.hero-visual{max-width:680px}.explainer-timeline{grid-template-columns:repeat(3,1fr)}.timeline-item:nth-child(3)::after{display:none}.mot-grid{grid-template-columns:1fr 1fr}.navlinks{display:none}}
+@media(max-width:700px){body{font-size:16px}.hero{padding-block:4rem}.hero h1{font-size:clamp(3.1rem,11vw,4.8rem)}.wrap{padding-inline:20px}.explainer-timeline,.result-columns,.arch,.steps-inline,.key-results,.mot-grid,.explain-intro{grid-template-columns:1fr}.timeline-item{min-height:auto}.timeline-item::after{right:50%;top:unset;bottom:-1.4rem;content:"↓"}.scenario{grid-template-columns:1fr}.scenario .center{transform:rotate(90deg)}.navtools button{font-size:.7rem}.site-nav .brand{font-size:.8rem}.navinner{gap:.4rem}.scoreline{gap:1.2rem}.score .v{font-size:1.5rem}.result-row{grid-template-columns:108px minmax(0,1fr) 3.5rem}.rig{padding:16px}.hero-visual{padding:18px;min-height:330px}.vbranch{padding:10px}.vbranch strong{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html.js .reveal{opacity:1;transform:none}.wave-stroke,.dot,.scroll-cue svg{animation:none}.result-fill{transition:none}}
+
+
+/* Light presentation refinements — fixed regardless of operating-system theme. */
+:root{--bg:#ffffff;--surface:#ffffff;--sunk:#f4f7fb;--ink:#142b45;--ink-soft:#344c65;--ink-faint:#52677d;--line:#ddd3d9;--line-soft:#eee8eb;--accent:#6e294c;--accent-soft:#fbeaf1;--blue:#a63e6a;--blue-soft:#f8edf2;--good:#176e5f;--good-soft:#dcefe9;color-scheme:light;--body:"Segoe UI",Arial,system-ui,sans-serif}
+body{background:#fff;line-height:1.58}body::before{display:none}.hero{background:linear-gradient(125deg,#fff 35%,#edf4fb);border-bottom-color:var(--line)}.hero-visual{background:linear-gradient(145deg,#fff,#f4f8fc);box-shadow:0 14px 48px #23466b12}.hero-visual::before{opacity:.08}.hero h1{font-size:clamp(2.9rem,5.7vw,5.3rem)}.gradtext{background-image:linear-gradient(100deg,#a63e6a,#865570 52%,#6e294c)}.panel,.rig,.result-panel,.callout-stat{box-shadow:0 5px 22px #23466b0c}.site-nav{box-shadow:0 3px 14px #23466b0b}.navlinks a.active,.navlinks a:hover{color:var(--blue);background:#f8edf2}.toggle button[aria-pressed=true]{color:#fff;background:var(--blue)}button{background:var(--blue);color:#fff}button:hover{filter:brightness(.94)}button.ghost{background:#fff;color:var(--ink)}.navtools button.ghost{background:#fff}.animlab{background:linear-gradient(145deg,#fff,#f3f7fb);color:var(--ink);box-shadow:0 8px 24px #23466b12}.animlab .anim-controls button,.animlab select{background:#fff;color:var(--ink);border-color:#d5c5ce}.animlab .anim-controls button.primary{background:#176e5f;color:#fff;border-color:#176e5f}.anim-tile,.anim-metric{background:#fff}.anim-table span.current{color:#176e5f}.animlab svg .axis,.animlab svg .subtxt{fill:#52677d}.animlab svg .lbl{fill:#142b45}.animlab .anim-metric strong{color:#176e5f}.animlab .anim-table span.avg{background:#efdae4;color:#142b45}.result-fill{background:linear-gradient(90deg,#a63e6a,#cc8aa7)}.ig .result-fill{background:linear-gradient(90deg,#6e294c,#d7799b)}.story-end{background:linear-gradient(145deg,#f5f8fc,#fff)}.present-float{background:#fff;box-shadow:0 6px 26px #23466b25}.note,.anim-foot,.anim-caption{color:#52677d}.wave-stroke{stroke:#a63e6a}.dot{background:#6e294c}.dot.blue{background:#a63e6a}.anim-table span.neg{color:#6e294c}.anim-table span.pending{color:#52677d}
+
+
+/* Classic clean theme override */
+:root{
+  --bg:#ffffff;
+  --surface:#ffffff;
+  --sunk:#f7f7f7;
+  --ink:#1f2e3b;
+  --ink-soft:#4a5968;
+  --ink-faint:#6c7986;
+  --line:#d8dde3;
+  --line-soft:#e8ebef;
+  --accent:#6e294c;
+  --accent-soft:#f6ecef;
+  --blue:#a63e6a;
+  --blue-soft:#f8edf2;
+  --good:#2e6b5b;
+  --good-soft:#e9f1ef;
+  --display:Georgia,"Times New Roman",serif;
+  --body:Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+html{scroll-padding-top:78px}
+body{
+  background:#ffffff !important;
+  color:var(--ink);
+  font-family:var(--body) !important;
+  font-size:18px;
+  line-height:1.62;
+}
+body::before,.hero::after,.hero-visual::before{display:none !important}
+::selection{background:#eef3f8;color:var(--ink)}
+h1,h2,h3,.brand,.kicker,button,label,th,.barval,.readout .k,.readout .v,.score .k,.score .v,.section-index,.anecdote,.visual-title,.reccell .v,.mot-num,strong.big{font-family:var(--display) !important}
+h1{font-size:clamp(2.8rem,5.6vw,4.7rem) !important;line-height:1.05 !important;letter-spacing:-.03em !important}
+h2{font-size:clamp(1.8rem,3.8vw,2.8rem) !important;line-height:1.15 !important;letter-spacing:-.02em !important}
+h3{font-size:1.15rem !important}
+p,.lede,.note,.small,.data-provenance,details p,.result-label,.mot-grid p,.timeline-item p,.reccell .k,.tbl td,.tbl th,.chain,.caption-strong,.anim-foot,.anim-caption{font-family:var(--body) !important}
+.kicker{color:var(--blue) !important;letter-spacing:.14em !important}
+.wrap{max-width:1080px !important}
+.site-nav{
+  background:#ffffff !important;
+  border-bottom:1px solid var(--line) !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+}
+.site-nav .navinner{height:62px !important}
+.brand{font-size:.95rem !important;color:var(--ink) !important}
+.brand-icon{
+  width:14px !important;height:14px !important;border-radius:50% !important;
+  background:var(--blue) !important;box-shadow:none !important;
+}
+.navlinks a{
+  font:600 .78rem var(--display) !important;
+  color:var(--ink-soft) !important;
+  border-radius:2px !important;
+}
+.navlinks a.active,.navlinks a:hover{background:var(--blue-soft) !important;color:var(--blue) !important}
+.progress-line{height:1px !important;background:var(--line-soft) !important}
+.progress-line div{background:var(--blue) !important}
+.hero{
+  min-height:auto !important;
+  background:#ffffff !important;
+  border-bottom:1px solid var(--line) !important;
+  padding:4.5rem 0 4rem !important;
+}
+.hero .wrap.hero-grid{gap:34px !important}
+.hero-visual,
+.panel,
+.rig,
+.result-panel,
+.reccell,
+.timeline-item,
+.callout-stat,
+.animlab,
+.anim-tile,
+.anim-metric,
+.vbranch{
+  background:#ffffff !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+}
+.panel,.rig,.result-panel,.callout-stat{padding:1.25rem 1.35rem !important}
+.rig{background:#fafafa !important}
+.hero-visual{padding:22px !important}
+.wave-container,.scoreline,.sumline,.tbl td,.tbl th,.ordrow,details,footer,.story-nav,section{border-color:var(--line-soft) !important}
+.tag,.pill,.verdict,.step,.arch-step span,.toggle,.toggle button,.select-row select{
+  border-radius:2px !important;
+}
+.tag.b,.pill{background:var(--blue-soft) !important;color:var(--blue) !important}
+.tag.a,.verdict.no,.step.hit{background:var(--accent-soft) !important;color:var(--accent) !important;border-color:var(--accent) !important}
+.verdict.yes{background:var(--good-soft) !important;color:var(--good) !important}
+button{
+  background:#ffffff !important;
+  color:var(--ink) !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+  padding:.56rem .9rem !important;
+  transition:none !important;
+}
+button:hover{opacity:1 !important;filter:none !important;transform:none !important;background:#f5f7f9 !important}
+button.ghost{background:#ffffff !important;color:var(--ink) !important}
+.toggle{border:1px solid var(--line) !important;background:#ffffff !important}
+.toggle button[aria-pressed=true],
+.animlab .anim-controls button.primary{
+  background:var(--blue) !important;
+  color:#ffffff !important;
+  border-color:var(--blue) !important;
+}
+.navtools button:last-child,
+.present-float button:last-child{background:var(--blue) !important;color:#fff !important;border-color:var(--blue) !important}
+input[type=range]{accent-color:var(--blue) !important}
+.bartrack,.result-rail{background:#edf0f3 !important;border-radius:0 !important}
+.barfill,.result-fill{border-radius:0 !important}
+.ig .result-fill{background:var(--accent) !important}
+.callout-stat{background:#fafafa !important}
+.callout-stat .p,.mini-stat,.key-results strong.big,.score .v,.readout .v{color:var(--blue) !important}
+.result-panel.ig .mini-stat,.pink,.anim-table span.neg{color:var(--accent) !important}
+.green,.green-text,.animlab .anim-metric strong{color:var(--good) !important}
+.story-end,footer{background:#ffffff !important}
+.present-float{
+  background:#ffffff !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+}
+.gradtext{background:none !important;-webkit-background-clip:initial !important;color:var(--ink) !important}
+.wave-stroke{stroke:var(--blue) !important;filter:none !important}
+.dot,.dot.blue{box-shadow:none !important}
+.explainer-timeline{gap:.8rem !important}
+.timeline-item::after{color:var(--ink-faint) !important}
+.insight,.insight.blue,.insight.green{
+  background:#fafafa !important;
+  border-left:3px solid var(--line) !important;
+  border-radius:0 !important;
+  color:var(--ink) !important;
+}
+.legend i{border-radius:0 !important}
+@media(max-width:700px){
+  .hero{padding:3.4rem 0 3rem !important}
+  .hero h1{font-size:clamp(2.35rem,10vw,3.6rem) !important}
+}
+
+
+
+/* Pink-dominant classic override */
+:root{
+  --blue:#a63e6a;
+  --blue-soft:#f8edf2;
+  --accent:#6e294c;
+  --accent-soft:#f6ecef;
+}
+.kicker,.section-index,.visual-k,.arch-step,.brand-icon,.navlinks a.active,.navlinks a:hover,.tag.b,.pill,.blue-text,.scroll-cue,.scenario .center,.timeline-item .num,.callout-stat .p,.result-panel .type,.vbranch .label{color:var(--blue) !important}
+.brand-icon{background:var(--blue) !important}
+.navlinks a.active,.navlinks a:hover,.tag.b,.pill,.arch-step span{background:var(--blue-soft) !important}
+.progress-line div{background:var(--blue) !important}.wave-stroke{stroke:var(--blue) !important}
+.toggle button[aria-pressed=true],
+.animlab .anim-controls button.primary,
+.navtools button:last-child,
+.present-float button:last-child{background:var(--blue) !important;border-color:var(--blue) !important;color:#fff !important}
+.callout-stat .p,.mini-stat,.key-results strong.big,.score .v,.readout .v{color:var(--blue) !important}
+.ig .result-fill{background:var(--accent) !important}
+input[type=range]{accent-color:var(--blue) !important}
+.verdict.no,.step.hit,.tag.a{background:var(--accent-soft) !important;color:var(--accent) !important}
+
+
+/* Academic pink identity; semantic colors for science. */
+:root{--chart-blue:#245e9b;--chart-teal:#007f83;--chart-green:#18734c;--chart-red:#b3323b;--chart-orange:#b96608;--chart-purple:#6344a5}
+.tag.b,.arch .panel:first-child .arch-step span{background:#eaf1f8!important;color:var(--chart-blue)!important}
+.tag.a,.arch .panel:nth-child(2) .arch-step span{background:#e5f3f2!important;color:var(--chart-teal)!important}
+.vbranch:first-child .label{color:var(--chart-blue)!important}.vbranch:nth-child(2) .label{color:var(--chart-teal)!important}
+.dot.blue{background:var(--chart-blue)!important}.dot:not(.blue){background:var(--chart-teal)!important}
+.result-panel.shap .type,.result-panel.shap .mini-stat{color:var(--chart-blue)!important}.result-panel.ig .type,.result-panel.ig .mini-stat{color:var(--chart-teal)!important}
+.result-panel.shap .result-fill{background:var(--chart-blue)!important}.result-panel.ig .result-fill{background:var(--chart-teal)!important}
+.v-obs{color:var(--chart-orange)!important}.v-null{color:var(--chart-blue)!important}
+.verdict.yes{background:#e7f3eb!important;color:var(--chart-green)!important}.verdict.no{background:#fbecee!important;color:var(--chart-red)!important}
+.animlab .anim-table span{background:#f3f5f7!important;color:var(--ink)!important}.animlab .anim-table span.head{background:transparent!important}.animlab .anim-table span.current{background:#e3f2e9!important;color:var(--chart-green)!important}.animlab .anim-table span.avg{background:#eaf1f8!important}.animlab .anim-table span.neg{color:var(--chart-red)!important}.animlab .anim-table span.pending{color:#64748b!important}
+#shapAnimation .anim-metric strong{color:var(--chart-blue)!important}#igAnimation .anim-metric strong{color:var(--chart-teal)!important}
+.animlab svg .axis,.animlab svg .subtxt{fill:#475569!important}.animlab svg .lbl{fill:#1f2937!important}
+.science-legend{display:flex;flex-wrap:wrap;gap:.45rem 1rem;font:500 .78rem/1.4 Arial,sans-serif;color:#334155}.science-legend span{display:inline-flex;align-items:center;gap:6px}.science-legend i{display:inline-block;flex-shrink:0;width:12px;height:12px}
+.legend i{background:var(--chart-blue)!important}.legend i.pink{background:var(--chart-teal)!important}
+
+</style>
+<style>/* Self-contained animation lab */
+.animlab{border:1px solid #ddd3d9;border-radius:24px;background:radial-gradient(ellipse at 0 0,#f8edf2 0,transparent 55%),#ffffff;color:#142b45;padding:clamp(14px,2.3vw,28px);font-family:var(--display);display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 44px #eadfe5;min-width:0}
+.animlab *{box-sizing:border-box}.anim-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.anim-head h3{font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.2}.anim-tag{font-size:.67rem;letter-spacing:.12em;font-family:var(--mono);color:#176e5f;text-transform:uppercase}.anim-status{background:#f8edf2;border:1px solid #ddd3d9;border-radius:10px;padding:7px 11px;font-family:var(--mono);font-size:.75rem;color:#344c65}.anim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.anim-tile{background:#faf8f9;border:1px solid #ddd3d9;border-radius:15px;padding:12px;min-width:0;overflow:hidden}.anim-tile h4{margin:0 0 7px;font-size:.82rem;color:#344c65;letter-spacing:.025em}.anim-tile svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--display)}.anim-caption{font-size:.78rem;color:#344c65;line-height:1.4;margin:5px 0 0}.anim-narration{border-left:3px solid #176e5f;background:#f8edf2;border-radius:0 10px 10px 0;padding:10px 14px;min-height:67px;font-size:.93rem;line-height:1.45}.anim-narration b{color:#176e5f}.anim-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.animlab .anim-controls button,.animlab select{font:600 .8rem var(--display);border:1px solid #ddd3d9;border-radius:9px;background:#f8edf2;color:#142b45;padding:9px 12px;cursor:pointer;min-height:36px}.animlab .anim-controls button.primary{background:#176e5f;color:#ffffff;border-color:#176e5f}.animlab button:disabled{opacity:.4;cursor:default}.animlab .anim-controls button:focus-visible,.animlab input:focus-visible,.animlab select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.anim-range{display:flex;gap:10px;align-items:center;min-width:0}.anim-range input{width:100%;accent-color:#176e5f;min-width:0}.anim-range span{font-size:.72rem;color:#344c65;white-space:nowrap}.anim-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.anim-metric{border:1px solid #ddd3d9;border-radius:10px;padding:8px 10px;background:#faf8f9}.anim-metric small{display:block;color:#344c65;font-size:.68rem;line-height:1.25}.anim-metric strong{font-family:var(--mono);font-size:clamp(.95rem,2.6vw,1.25rem);color:#176e5f;display:block;line-height:1.4}.anim-foot{color:#344c65;font-size:.75rem;line-height:1.45}.anim-deep{border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:0}.anim-deep summary{font-family:var(--display);font-size:.9rem;font-weight:700;cursor:pointer;color:var(--ink-soft)}.anim-deep[open] summary{margin-bottom:12px}.animlab .anim-table{display:grid;grid-template-columns:1.1fr repeat(3,1fr);gap:3px;font-family:var(--mono);font-size:clamp(.6rem,1.3vw,.75rem);text-align:center;line-height:1.3}.anim-table span{padding:5px 2px;background:#f8edf2;border-radius:4px;color:#142b45;white-space:nowrap}.anim-table span.head{background:transparent;color:#344c65}.anim-table span.pending{color:#52677d}.anim-table span.current{background:#dcefe9;color:#176e5f}.anim-table span.neg{color:#6e294c}.anim-table span.avg{background:#efdae4;font-weight:700;color:var(--ink)}.animlab svg .axis{fill:#344c65;font-size:10px}.animlab svg .lbl{fill:#142b45;font-size:12px}.animlab svg .subtxt{fill:#344c65;font-size:10px}.animlab svg .flow{stroke-dasharray:6 4;animation:animflow 1s linear infinite}@keyframes animflow{to{stroke-dashoffset:-20}}
+@media(max-width:760px){.anim-grid{grid-template-columns:1fr}.animlab .anim-controls{gap:6px}.animlab .anim-controls button,.animlab select{padding:8px;font-size:.74rem}.anim-metric{padding:7px}.anim-lab .anim-narration{min-height:0}}
+@media(prefers-reduced-motion:reduce){.animlab svg .flow{animation:none}}
+/* Presentation controls stay above the diagrams. */
+.animlab{gap:10px}.anim-narration{min-height:0}.anim-tile .anim-caption,.animlab .anim-foot{max-width:none!important}.anim-grid>.anim-tile:last-child{grid-column:1/-1}.anim-grid>.anim-tile:last-child svg{max-height:190px}.animlab .anim-table span{padding:4px 2px}
+@media(min-width:1100px){#treeshap>.wrap,#ig>.wrap{max-width:1360px}.anim-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.anim-grid>.anim-tile:last-child{grid-column:auto}.anim-grid>.anim-tile:last-child svg{max-height:none!important}.animlab .anim-table span{padding:5px 2px}.animlab .anim-foot{font-size:.72rem}body.presenting #treeshap.active-presentation,body.presenting #ig.active-presentation{padding-top:22px}body.presenting #treeshap .wrap,body.presenting #ig .wrap{gap:.75rem}body.presenting #treeshap .sechead,body.presenting #ig .sechead{max-width:none}body.presenting #treeshap .col,body.presenting #ig .col{max-width:1100px}body.presenting .animlab{padding:18px}}
+@media(max-width:760px){.anim-grid>.anim-tile:last-child{grid-column:auto}}
+
+
+/* Classic clean theme override */
+:root{
+  --bg:#ffffff;
+  --surface:#ffffff;
+  --sunk:#f7f7f7;
+  --ink:#1f2e3b;
+  --ink-soft:#4a5968;
+  --ink-faint:#6c7986;
+  --line:#d8dde3;
+  --line-soft:#e8ebef;
+  --accent:#6e294c;
+  --accent-soft:#f6ecef;
+  --blue:#a63e6a;
+  --blue-soft:#f8edf2;
+  --good:#2e6b5b;
+  --good-soft:#e9f1ef;
+  --display:Georgia,"Times New Roman",serif;
+  --body:Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+html{scroll-padding-top:78px}
+body{
+  background:#ffffff !important;
+  color:var(--ink);
+  font-family:var(--body) !important;
+  font-size:18px;
+  line-height:1.62;
+}
+body::before,.hero::after,.hero-visual::before{display:none !important}
+::selection{background:#eef3f8;color:var(--ink)}
+h1,h2,h3,.brand,.kicker,button,label,th,.barval,.readout .k,.readout .v,.score .k,.score .v,.section-index,.anecdote,.visual-title,.reccell .v,.mot-num,strong.big{font-family:var(--display) !important}
+h1{font-size:clamp(2.8rem,5.6vw,4.7rem) !important;line-height:1.05 !important;letter-spacing:-.03em !important}
+h2{font-size:clamp(1.8rem,3.8vw,2.8rem) !important;line-height:1.15 !important;letter-spacing:-.02em !important}
+h3{font-size:1.15rem !important}
+p,.lede,.note,.small,.data-provenance,details p,.result-label,.mot-grid p,.timeline-item p,.reccell .k,.tbl td,.tbl th,.chain,.caption-strong,.anim-foot,.anim-caption{font-family:var(--body) !important}
+.kicker{color:var(--blue) !important;letter-spacing:.14em !important}
+.wrap{max-width:1080px !important}
+.site-nav{
+  background:#ffffff !important;
+  border-bottom:1px solid var(--line) !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+}
+.site-nav .navinner{height:62px !important}
+.brand{font-size:.95rem !important;color:var(--ink) !important}
+.brand-icon{
+  width:14px !important;height:14px !important;border-radius:50% !important;
+  background:var(--blue) !important;box-shadow:none !important;
+}
+.navlinks a{
+  font:600 .78rem var(--display) !important;
+  color:var(--ink-soft) !important;
+  border-radius:2px !important;
+}
+.navlinks a.active,.navlinks a:hover{background:var(--blue-soft) !important;color:var(--blue) !important}
+.progress-line{height:1px !important;background:var(--line-soft) !important}
+.progress-line div{background:var(--blue) !important}
+.hero{
+  min-height:auto !important;
+  background:#ffffff !important;
+  border-bottom:1px solid var(--line) !important;
+  padding:4.5rem 0 4rem !important;
+}
+.hero .wrap.hero-grid{gap:34px !important}
+.hero-visual,
+.panel,
+.rig,
+.result-panel,
+.reccell,
+.timeline-item,
+.callout-stat,
+.animlab,
+.anim-tile,
+.anim-metric,
+.vbranch{
+  background:#ffffff !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+}
+.panel,.rig,.result-panel,.callout-stat{padding:1.25rem 1.35rem !important}
+.rig{background:#fafafa !important}
+.hero-visual{padding:22px !important}
+.wave-container,.scoreline,.sumline,.tbl td,.tbl th,.ordrow,details,footer,.story-nav,section{border-color:var(--line-soft) !important}
+.tag,.pill,.verdict,.step,.arch-step span,.toggle,.toggle button,.select-row select{
+  border-radius:2px !important;
+}
+.tag.b,.pill{background:var(--blue-soft) !important;color:var(--blue) !important}
+.tag.a,.verdict.no,.step.hit{background:var(--accent-soft) !important;color:var(--accent) !important;border-color:var(--accent) !important}
+.verdict.yes{background:var(--good-soft) !important;color:var(--good) !important}
+button{
+  background:#ffffff !important;
+  color:var(--ink) !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+  padding:.56rem .9rem !important;
+  transition:none !important;
+}
+button:hover{opacity:1 !important;filter:none !important;transform:none !important;background:#f5f7f9 !important}
+button.ghost{background:#ffffff !important;color:var(--ink) !important}
+.toggle{border:1px solid var(--line) !important;background:#ffffff !important}
+.toggle button[aria-pressed=true],
+.animlab .anim-controls button.primary{
+  background:var(--blue) !important;
+  color:#ffffff !important;
+  border-color:var(--blue) !important;
+}
+.navtools button:last-child,
+.present-float button:last-child{background:var(--blue) !important;color:#fff !important;border-color:var(--blue) !important}
+input[type=range]{accent-color:var(--blue) !important}
+.bartrack,.result-rail{background:#edf0f3 !important;border-radius:0 !important}
+.barfill,.result-fill{border-radius:0 !important}
+.ig .result-fill{background:var(--accent) !important}
+.callout-stat{background:#fafafa !important}
+.callout-stat .p,.mini-stat,.key-results strong.big,.score .v,.readout .v{color:var(--blue) !important}
+.result-panel.ig .mini-stat,.pink,.anim-table span.neg{color:var(--accent) !important}
+.green,.green-text,.animlab .anim-metric strong{color:var(--good) !important}
+.story-end,footer{background:#ffffff !important}
+.present-float{
+  background:#ffffff !important;
+  border:1px solid var(--line) !important;
+  border-radius:2px !important;
+  box-shadow:none !important;
+}
+.gradtext{background:none !important;-webkit-background-clip:initial !important;color:var(--ink) !important}
+.wave-stroke{stroke:var(--blue) !important;filter:none !important}
+.dot,.dot.blue{box-shadow:none !important}
+.explainer-timeline{gap:.8rem !important}
+.timeline-item::after{color:var(--ink-faint) !important}
+.insight,.insight.blue,.insight.green{
+  background:#fafafa !important;
+  border-left:3px solid var(--line) !important;
+  border-radius:0 !important;
+  color:var(--ink) !important;
+}
+.legend i{border-radius:0 !important}
+@media(max-width:700px){
+  .hero{padding:3.4rem 0 3rem !important}
+  .hero h1{font-size:clamp(2.35rem,10vw,3.6rem) !important}
+}
+
+
+
+/* Pink-dominant classic override */
+:root{
+  --blue:#a63e6a;
+  --blue-soft:#f8edf2;
+  --accent:#6e294c;
+  --accent-soft:#f6ecef;
+}
+.kicker,.section-index,.visual-k,.arch-step,.brand-icon,.navlinks a.active,.navlinks a:hover,.tag.b,.pill,.blue-text,.scroll-cue,.scenario .center,.timeline-item .num,.callout-stat .p,.result-panel .type,.vbranch .label{color:var(--blue) !important}
+.brand-icon{background:var(--blue) !important}
+.navlinks a.active,.navlinks a:hover,.tag.b,.pill,.arch-step span{background:var(--blue-soft) !important}
+.progress-line div{background:var(--blue) !important}.wave-stroke{stroke:var(--blue) !important}
+.toggle button[aria-pressed=true],
+.animlab .anim-controls button.primary,
+.navtools button:last-child,
+.present-float button:last-child{background:var(--blue) !important;border-color:var(--blue) !important;color:#fff !important}
+.callout-stat .p,.mini-stat,.key-results strong.big,.score .v,.readout .v{color:var(--blue) !important}
+.ig .result-fill{background:var(--accent) !important}
+input[type=range]{accent-color:var(--blue) !important}
+.verdict.no,.step.hit,.tag.a{background:var(--accent-soft) !important;color:var(--accent) !important}
+
+
+/* Final rose animation palette — keeps sign and method contrasts */
+:root{--blue:#a63e6a;--blue-soft:#f8edf2;--accent:#6e294c;--accent-soft:#f4e6ee}
+.animlab,.anim-tile,.anim-metric{background:#fff!important;border-color:#ddd3d9!important;border-radius:2px!important;box-shadow:none!important}
+.animlab .anim-tag,.animlab .anim-narration b,.animlab .anim-metric strong{color:#a63e6a!important}
+.animlab .anim-narration{background:#faf1f5!important;border-left:3px solid #a63e6a!important;border-radius:0!important}
+.animlab .anim-status,.animlab select,.animlab .anim-controls button{background:#fff!important;border:1px solid #ddd3d9!important;border-radius:2px!important;box-shadow:none!important}
+.animlab .anim-controls button.primary{background:#a63e6a!important;border-color:#a63e6a!important;color:#fff!important}
+.animlab .anim-range input{accent-color:#a63e6a!important}
+.animlab .anim-table span{background:#faf6f8!important;border-radius:0!important}
+.animlab .anim-table span.head{background:transparent!important}
+.animlab .anim-table span.current{background:#f3dce7!important;color:#a63e6a!important}
+.animlab .anim-table span.avg{background:#efdae4!important;color:var(--ink)!important}
+.animlab .anim-table span.neg{color:#6e294c!important}
+.animlab .anim-caption,.animlab .anim-foot{color:#665763!important}
+.animlab svg .axis,.animlab svg .subtxt{fill:#665763!important}
+.animlab svg .lbl{fill:var(--ink)!important}
+.wave-container svg{filter:none!important}.wave-fill{stroke:#c99aaf!important}
+
+/* Academic pink identity; semantic colors for science. */
+:root{--chart-blue:#245e9b;--chart-teal:#007f83;--chart-green:#18734c;--chart-red:#b3323b;--chart-orange:#b96608;--chart-purple:#6344a5}
+.tag.b,.arch .panel:first-child .arch-step span{background:#eaf1f8!important;color:var(--chart-blue)!important}
+.tag.a,.arch .panel:nth-child(2) .arch-step span{background:#e5f3f2!important;color:var(--chart-teal)!important}
+.vbranch:first-child .label{color:var(--chart-blue)!important}.vbranch:nth-child(2) .label{color:var(--chart-teal)!important}
+.dot.blue{background:var(--chart-blue)!important}.dot:not(.blue){background:var(--chart-teal)!important}
+.result-panel.shap .type,.result-panel.shap .mini-stat{color:var(--chart-blue)!important}.result-panel.ig .type,.result-panel.ig .mini-stat{color:var(--chart-teal)!important}
+.result-panel.shap .result-fill{background:var(--chart-blue)!important}.result-panel.ig .result-fill{background:var(--chart-teal)!important}
+.v-obs{color:var(--chart-orange)!important}.v-null{color:var(--chart-blue)!important}
+.verdict.yes{background:#e7f3eb!important;color:var(--chart-green)!important}.verdict.no{background:#fbecee!important;color:var(--chart-red)!important}
+.animlab .anim-table span{background:#f3f5f7!important;color:var(--ink)!important}.animlab .anim-table span.head{background:transparent!important}.animlab .anim-table span.current{background:#e3f2e9!important;color:var(--chart-green)!important}.animlab .anim-table span.avg{background:#eaf1f8!important}.animlab .anim-table span.neg{color:var(--chart-red)!important}.animlab .anim-table span.pending{color:#64748b!important}
+#shapAnimation .anim-metric strong{color:var(--chart-blue)!important}#igAnimation .anim-metric strong{color:var(--chart-teal)!important}
+.animlab svg .axis,.animlab svg .subtxt{fill:#475569!important}.animlab svg .lbl{fill:#1f2937!important}
+.science-legend{display:flex;flex-wrap:wrap;gap:.45rem 1rem;font:500 .78rem/1.4 Arial,sans-serif;color:#334155}.science-legend span{display:inline-flex;align-items:center;gap:6px}.science-legend i{display:inline-block;flex-shrink:0;width:12px;height:12px}
+.legend i{background:var(--chart-blue)!important}.legend i.pink{background:var(--chart-teal)!important}
+
+</style><style>
+.agreement-lab{background:#fff!important;border:1px solid #d8dde3!important;gap:12px!important;font-family:Arial,sans-serif}.agreement-lab h3{margin-top:5px}.agreement-status{font-size:13px;color:#475569}.agreement-narr{border-left:3px solid #a63e6a;background:#faf6f8;padding:10px 13px;font-size:15px;min-height:60px}.agreement-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ag-group{border:1px solid #d8dde3;padding:10px;min-width:0}.ag-group h4{font:600 15px Arial,sans-serif;margin:0 0 4px}.ag-group svg{width:100%;height:auto;overflow:visible}.agreement-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.agreement-metrics div{padding:10px;border:1px solid #d8dde3}.agreement-metrics small{display:block;color:#475569;font-size:12px}.agreement-metrics strong{display:block;font-size:23px;color:#1f2937}.agreement-lab .ag-primary{background:#a63e6a!important;border-color:#a63e6a!important;color:white!important}.agreement-lab select{border:1px solid #d8dde3;background:#fff;padding:6px;font-size:14px}.ag-compare{display:grid;gap:9px;margin:4px 0 10px}.ag-compare>div{display:grid;grid-template-columns:minmax(140px,1fr) 2fr 65px;align-items:center;gap:8px;font-size:14px}.ag-track{height:13px;background:#edf0f3}.ag-track b{display:block;height:100%}.ag-group .ag-moving{transition:transform .65s ease}.ag-group .ag-line{transition:stroke .35s,opacity .35s}.agreement-lab [hidden]{display:none!important}@media(max-width:760px){.agreement-grid{grid-template-columns:1fr}.agreement-metrics{grid-template-columns:1fr}.ag-compare>div{grid-template-columns:115px 1fr 55px}}@media(prefers-reduced-motion:reduce){.ag-group .ag-moving{transition:none}}
+</style></head>
+<body>
+<nav aria-label="Presentation navigation" class="site-nav">
+<div class="navinner"><a class="brand" href="#top"><span aria-hidden="true" class="brand-icon"></span><span>Reliable XAI <span class="pink">/</span> Arabic SER</span></a>
+<div class="navlinks" id="navLinks"><a href="#background">Background</a><a href="#motivation">Motivation</a><a href="#method">Pipeline</a><a href="#treeshap">TreeSHAP</a><a href="#ig">IG</a><a href="#results">Results</a><a href="#null">Null control</a><a href="#takeaway">Takeaway</a></div>
+<div class="navtools"><button class="ghost" id="presentBtn" type="button">◫ Present</button></div></div>
+<div class="progress-line"><div id="scrollProgress"></div></div>
+</nav>
+<header class="hero" data-slide-label="Introduction" id="top">
+<div class="wrap hero-grid">
+<div>
+<span class="kicker">Interactive research story • English edition</span>
+<h1>Same emotion.<br/><span class="gradtext">Different evidence.</span></h1>
+<p class="lede hero-lede">Can we trust an AI explanation when another model, listening to the <em>same Arabic speech</em>, points to a different reason?</p>
+<div class="scoreline"><div class="score"><span class="v v-obs mono">19.78%</span><span class="k">Observed concept agreement</span></div><div class="score"><span class="v v-null mono">19.87%</span><span class="k">Chance reference</span></div><div class="score"><span class="v mono">996</span><span class="k">Matched explanation pairs</span></div></div>
+<div class="hero-stamp">SAUDI  •  YSED  •  ERDMA  •  KEDAS</div>
+<a class="scroll-cue" href="#background">Start with the real problem <svg viewbox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2"></path></svg></a>
+</div>
+<div aria-label="Animated illustration of a speech recording examined by two methods" class="hero-visual">
+<div class="visual-k">One identical recording</div><div class="visual-title">Arabic speech → “Angry”</div>
+<div class="wave-container"><svg aria-label="Illustrative animated sound waveform" role="img" viewbox="0 0 570 140"><line stroke="#ddd3d9" stroke-dasharray="5 7" x1="0" x2="570" y1="70" y2="70"></line><polyline class="wave-fill" points="4.0,70.0 5.7,74.4 7.4,75.3 9.1,73.0 10.8,71.7 12.5,73.4 14.2,75.5 15.9,73.5 17.6,67.4 19.3,62.3 21.0,63.0 22.7,68.6 24.4,73.7 26.1,74.7 27.8,73.1 29.5,73.0 31.2,75.1 32.9,75.2 34.6,70.2 36.3,62.2 38.0,57.6 39.7,59.8 41.4,65.6 43.1,69.2 44.8,68.6 46.5,67.5 48.2,70.0 49.9,74.7 51.6,76.8 53.3,73.8 55.0,69.8 56.7,70.5 58.4,76.4 60.1,81.6 61.8,80.6 63.5,74.0 65.2,67.9 66.9,66.2 68.6,66.4 70.3,63.9 72.0,58.7 73.7,56.6 75.4,62.1 77.1,72.3 78.8,79.2 80.5,78.0 82.2,72.3 83.9,68.9 85.6,69.9 87.3,70.7 89.0,67.0 90.7,61.3 92.4,60.7 94.1,67.8 95.8,76.8 97.5,79.6 99.2,74.8 100.9,69.1 102.6,69.5 104.3,74.7 106.0,77.8 107.7,75.1 109.4,71.1 111.1,72.2 112.8,77.9 114.5,80.2 116.2,72.9 117.9,59.5 119.6,50.2 121.3,50.7 123.0,57.1 124.7,61.3 126.4,61.8 128.1,64.4 129.8,73.9 131.5,85.7 133.2,89.7 134.9,82.3 136.6,70.8 138.3,66.0 140.0,69.9 141.7,75.0 143.4,73.8 145.1,68.3 146.8,66.8 148.5,72.4 150.2,78.2 151.9,75.4 153.6,64.7 155.3,56.9 157.0,60.4 158.7,71.8 160.4,79.5 162.1,77.3 163.8,70.7 165.5,68.5 167.2,71.1 168.9,70.1 170.6,59.9 172.3,46.9 174.0,43.8 175.7,55.5 177.4,72.9 179.1,83.2 180.8,83.5 182.5,82.1 184.2,86.1 185.9,91.8 187.6,89.2 189.3,76.0 191.0,62.4 192.7,60.2 194.4,69.1 196.1,76.7 197.8,73.0 199.5,61.5 201.2,54.5 202.9,57.3 204.6,63.2 206.3,62.3 208.0,56.0 209.7,55.6 211.4,68.1 213.1,85.8 214.8,93.7 216.5,85.7 218.2,71.2 219.9,63.5 221.6,65.0 223.3,66.5 225.0,61.1 226.7,54.8 228.4,59.4 230.1,76.7 231.8,94.1 233.5,97.2 235.2,85.9 236.9,73.4 238.6,70.7 240.3,74.3 242.0,72.8 243.7,62.6 245.4,53.3 247.1,55.5 248.8,66.4 250.5,72.1 252.2,63.9 253.9,49.1 255.6,43.7 257.3,53.6 259.0,69.3 260.7,77.9 262.4,78.3 264.1,80.9 265.8,91.5 267.5,102.1 269.2,98.8 270.9,79.7 272.6,58.7 274.3,51.2 276.0,58.1 277.7,66.7 279.4,66.9 281.1,63.1 282.8,66.1 284.5,77.8 286.2,86.4 287.9,80.6 289.6,64.1 291.3,52.6 293.0,56.2 294.7,68.5 296.4,74.5 298.1,68.9 299.8,61.0 301.5,61.6 303.2,69.2 304.9,71.9 306.6,63.8 308.3,53.8 310.0,56.6 311.7,74.6 313.4,94.4 315.1,101.3 316.8,94.6 318.5,86.0 320.2,83.7 321.9,82.7 323.6,72.7 325.3,53.9 327.0,39.7 328.7,42.0 330.4,57.3 332.1,70.4 333.8,70.8 335.5,64.1 337.2,62.5 338.9,69.7 340.6,76.4 342.3,73.5 344.0,64.6 345.7,62.3 347.4,72.6 349.1,86.4 350.8,89.4 352.5,78.3 354.2,64.5 355.9,60.4 357.6,65.5 359.3,69.7 361.0,66.9 362.7,63.6 364.4,69.8 366.1,85.1 367.8,96.3 369.5,92.2 371.2,75.8 372.9,60.8 374.6,56.3 376.3,58.2 378.0,56.7 379.7,50.2 381.4,47.7 383.1,56.6 384.8,72.1 386.5,81.1 388.2,77.2 389.9,68.1 391.6,66.1 393.3,74.1 395.0,83.3 396.7,84.4 398.4,79.0 400.1,76.2 401.8,80.3 403.5,84.2 405.2,78.4 406.9,63.3 408.6,50.4 410.3,49.9 412.0,59.7 413.7,69.0 415.4,71.0 417.1,69.7 418.8,72.7 420.5,79.8 422.2,82.6 423.9,74.6 425.6,60.8 427.3,52.8 429.0,56.4 430.7,65.7 432.4,70.8 434.1,69.2 435.8,67.5 437.5,71.8 439.2,79.2 440.9,81.5 442.6,75.7 444.3,68.6 446.0,69.0 447.7,77.2 449.4,84.4 451.1,82.9 452.8,74.4 454.5,67.0 456.2,65.1 457.9,64.9 459.6,60.6 461.3,53.0 463.0,50.0 464.7,56.9 466.4,69.7 468.1,78.7 469.8,79.1 471.5,75.0 473.2,73.4 474.9,75.5 476.6,76.2 478.3,71.5 480.0,64.8 481.7,63.3 483.4,69.1 485.1,76.4 486.8,77.9 488.5,72.8 490.2,67.5 491.9,67.4 493.6,71.1 495.3,72.8 497.0,70.2 498.7,67.4 500.4,69.3 502.1,74.9 503.8,77.7 505.5,73.3 507.2,64.5 508.9,58.4 510.6,58.7 512.3,62.3 514.0,64.2 515.7,64.0 517.4,66.0 519.1,72.6 520.8,80.6 522.5,83.6 524.2,79.6 525.9,73.1 527.6,70.1 529.3,71.7 531.0,73.3 532.7,71.4 534.4,67.7 536.1,66.6 537.8,69.4 539.5,72.2 541.2,70.4 542.9,64.9 544.6,61.1 546.3,63.0 548.0,68.8 549.7,72.9 551.4,72.8 553.1,71.1 554.8,71.6 556.5,74.0 558.2,73.9 559.9,69.1 561.6,62.7 563.3,60.4"></polyline><polyline class="wave-stroke" points="4.0,70.0 5.7,74.4 7.4,75.3 9.1,73.0 10.8,71.7 12.5,73.4 14.2,75.5 15.9,73.5 17.6,67.4 19.3,62.3 21.0,63.0 22.7,68.6 24.4,73.7 26.1,74.7 27.8,73.1 29.5,73.0 31.2,75.1 32.9,75.2 34.6,70.2 36.3,62.2 38.0,57.6 39.7,59.8 41.4,65.6 43.1,69.2 44.8,68.6 46.5,67.5 48.2,70.0 49.9,74.7 51.6,76.8 53.3,73.8 55.0,69.8 56.7,70.5 58.4,76.4 60.1,81.6 61.8,80.6 63.5,74.0 65.2,67.9 66.9,66.2 68.6,66.4 70.3,63.9 72.0,58.7 73.7,56.6 75.4,62.1 77.1,72.3 78.8,79.2 80.5,78.0 82.2,72.3 83.9,68.9 85.6,69.9 87.3,70.7 89.0,67.0 90.7,61.3 92.4,60.7 94.1,67.8 95.8,76.8 97.5,79.6 99.2,74.8 100.9,69.1 102.6,69.5 104.3,74.7 106.0,77.8 107.7,75.1 109.4,71.1 111.1,72.2 112.8,77.9 114.5,80.2 116.2,72.9 117.9,59.5 119.6,50.2 121.3,50.7 123.0,57.1 124.7,61.3 126.4,61.8 128.1,64.4 129.8,73.9 131.5,85.7 133.2,89.7 134.9,82.3 136.6,70.8 138.3,66.0 140.0,69.9 141.7,75.0 143.4,73.8 145.1,68.3 146.8,66.8 148.5,72.4 150.2,78.2 151.9,75.4 153.6,64.7 155.3,56.9 157.0,60.4 158.7,71.8 160.4,79.5 162.1,77.3 163.8,70.7 165.5,68.5 167.2,71.1 168.9,70.1 170.6,59.9 172.3,46.9 174.0,43.8 175.7,55.5 177.4,72.9 179.1,83.2 180.8,83.5 182.5,82.1 184.2,86.1 185.9,91.8 187.6,89.2 189.3,76.0 191.0,62.4 192.7,60.2 194.4,69.1 196.1,76.7 197.8,73.0 199.5,61.5 201.2,54.5 202.9,57.3 204.6,63.2 206.3,62.3 208.0,56.0 209.7,55.6 211.4,68.1 213.1,85.8 214.8,93.7 216.5,85.7 218.2,71.2 219.9,63.5 221.6,65.0 223.3,66.5 225.0,61.1 226.7,54.8 228.4,59.4 230.1,76.7 231.8,94.1 233.5,97.2 235.2,85.9 236.9,73.4 238.6,70.7 240.3,74.3 242.0,72.8 243.7,62.6 245.4,53.3 247.1,55.5 248.8,66.4 250.5,72.1 252.2,63.9 253.9,49.1 255.6,43.7 257.3,53.6 259.0,69.3 260.7,77.9 262.4,78.3 264.1,80.9 265.8,91.5 267.5,102.1 269.2,98.8 270.9,79.7 272.6,58.7 274.3,51.2 276.0,58.1 277.7,66.7 279.4,66.9 281.1,63.1 282.8,66.1 284.5,77.8 286.2,86.4 287.9,80.6 289.6,64.1 291.3,52.6 293.0,56.2 294.7,68.5 296.4,74.5 298.1,68.9 299.8,61.0 301.5,61.6 303.2,69.2 304.9,71.9 306.6,63.8 308.3,53.8 310.0,56.6 311.7,74.6 313.4,94.4 315.1,101.3 316.8,94.6 318.5,86.0 320.2,83.7 321.9,82.7 323.6,72.7 325.3,53.9 327.0,39.7 328.7,42.0 330.4,57.3 332.1,70.4 333.8,70.8 335.5,64.1 337.2,62.5 338.9,69.7 340.6,76.4 342.3,73.5 344.0,64.6 345.7,62.3 347.4,72.6 349.1,86.4 350.8,89.4 352.5,78.3 354.2,64.5 355.9,60.4 357.6,65.5 359.3,69.7 361.0,66.9 362.7,63.6 364.4,69.8 366.1,85.1 367.8,96.3 369.5,92.2 371.2,75.8 372.9,60.8 374.6,56.3 376.3,58.2 378.0,56.7 379.7,50.2 381.4,47.7 383.1,56.6 384.8,72.1 386.5,81.1 388.2,77.2 389.9,68.1 391.6,66.1 393.3,74.1 395.0,83.3 396.7,84.4 398.4,79.0 400.1,76.2 401.8,80.3 403.5,84.2 405.2,78.4 406.9,63.3 408.6,50.4 410.3,49.9 412.0,59.7 413.7,69.0 415.4,71.0 417.1,69.7 418.8,72.7 420.5,79.8 422.2,82.6 423.9,74.6 425.6,60.8 427.3,52.8 429.0,56.4 430.7,65.7 432.4,70.8 434.1,69.2 435.8,67.5 437.5,71.8 439.2,79.2 440.9,81.5 442.6,75.7 444.3,68.6 446.0,69.0 447.7,77.2 449.4,84.4 451.1,82.9 452.8,74.4 454.5,67.0 456.2,65.1 457.9,64.9 459.6,60.6 461.3,53.0 463.0,50.0 464.7,56.9 466.4,69.7 468.1,78.7 469.8,79.1 471.5,75.0 473.2,73.4 474.9,75.5 476.6,76.2 478.3,71.5 480.0,64.8 481.7,63.3 483.4,69.1 485.1,76.4 486.8,77.9 488.5,72.8 490.2,67.5 491.9,67.4 493.6,71.1 495.3,72.8 497.0,70.2 498.7,67.4 500.4,69.3 502.1,74.9 503.8,77.7 505.5,73.3 507.2,64.5 508.9,58.4 510.6,58.7 512.3,62.3 514.0,64.2 515.7,64.0 517.4,66.0 519.1,72.6 520.8,80.6 522.5,83.6 524.2,79.6 525.9,73.1 527.6,70.1 529.3,71.7 531.0,73.3 532.7,71.4 534.4,67.7 536.1,66.6 537.8,69.4 539.5,72.2 541.2,70.4 542.9,64.9 544.6,61.1 546.3,63.0 548.0,68.8 549.7,72.9 551.4,72.8 553.1,71.1 554.8,71.6 556.5,74.0 558.2,73.9 559.9,69.1 561.6,62.7 563.3,60.4"></polyline></svg></div>
+<div class="vbranches"><div class="vbranch"><div class="label">PATH A · FEATURES</div><strong>TreeSHAP</strong><div class="status"><i class="dot blue"></i>Which property?</div></div><div class="vbranch"><div class="label">PATH B · WAVEFORM</div><strong>Integrated Gradients</strong><div class="status"><i class="dot"></i>Which time points?</div></div></div>
+<div class="hero-stamp" style="margin-top:1.5rem">The challenge: make these answers comparable, then test whether they agree beyond chance.</div>
+</div>
+</div>
+</header>
+<section class="reveal" data-slide-label="Background" id="background">
+<div class="wrap">
+<div class="sechead"><span class="kicker">01 / Background</span><h2>What is Speech Emotion Recognition?</h2></div>
+<p><strong>Speech Emotion Recognition (SER)</strong> is an AI task: listen to a recording and predict an emotion label such as <strong>Angry, Happy, Neutral, or Sad</strong>. The model may use pitch, loudness, voice quality, spectral information, or patterns learned directly from audio.</p>
+<div class="panel">
+<div class="scenario"><div><span class="kicker">A recording</span><div class="answer" dir="rtl" lang="ar">أنا بخير</div><div class="why">“I am fine.” The words may appear neutral, but the Arabic voice and tone can carry emotion.</div></div><div class="center">→</div><div><span class="kicker">A model prediction</span><div class="answer"><span class="pink">ANGRY</span></div><div class="why">Now ask: <em>Why</em> did it choose Angry?</div></div></div>
+<p class="note">A conceptual illustration, not a recording or prediction from the dataset. SER does not simply read the emotion word in a transcript.</p>
+</div>
+<div class="insight blue">Prediction answers <strong>“What emotion?”</strong> Explainability asks <strong>“What evidence influenced the prediction?”</strong> An accurate prediction does not automatically mean its explanation is stable or reliable.</div>
+<div class="pills"><span class="pill">4 Arabic corpora</span><span class="pill">4 emotion classes</span><span class="pill">2 AI representations</span><span class="pill">1 common evaluation</span></div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Motivation" id="motivation">
+<div class="wrap">
+<div class="sechead"><span class="kicker">02 / Motivation &amp; research gap</span><h2>Why good predictions are not enough</h2></div>
+<p>Imagine two doctors agreeing that a patient has a fever, yet one cites body temperature while the other cites shivering. They agree on the <em>answer</em>, but not necessarily on the <em>evidence</em>. This study asks whether that same disagreement appears in explainable AI for speech.</p>
+<div class="mot-grid">
+<div class="panel"><div class="mot-num">01</div><h3>Two models can be correct</h3><p>They may both classify a recording correctly while relying on different representations of the audio.</p></div>
+<div class="panel"><div class="mot-num">02</div><h3>Explanations use different units</h3><p>TreeSHAP attributes named acoustic features. IG attributes waveform samples or time intervals. Comparing raw outputs would be misleading.</p></div>
+<div class="panel"><div class="mot-num">03</div><h3>Chance can look like agreement</h3><p>Even unrelated explanation labels sometimes match. The study needs a null reference, reliable numerical attributions, and positive controls.</p></div>
+</div>
+<div class="panel"><span class="kicker">The research question</span><p class="anecdote">“When two representations correctly recognize the same emotion, do their dominant acoustic explanations agree more than chance would predict?”</p><p class="small sub">It is a question about <strong>agreement of researcher-defined concept labels</strong>, not proof that the models have identical or different underlying acoustic mechanisms.</p></div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Study pipeline" id="method">
+<div class="wrap">
+<div class="sechead"><span class="kicker">03 / Study design</span><h2>One simple pipeline, five steps</h2></div>
+<p>Follow one recording through the study. Every step answers a different question. The comparison becomes meaningful only after the two explanation outputs have been brought to a common set of concepts.</p>
+<div class="explainer-timeline">
+<div class="timeline-item"><span class="num">01 · INPUT</span><strong>Arabic recording</strong><p>1,000 locked-test examples from four corpora.</p></div>
+<div class="timeline-item"><span class="num">02 · TWO PATHS</span><strong>Predict emotion</strong><p>CatBoost from 88 eGeMAPS descriptors; XLS-R from waveform audio.</p></div>
+<div class="timeline-item"><span class="num">03 · EXPLAIN</span><strong>Attributions</strong><p>TreeSHAP names important descriptors. IG highlights important time samples.</p></div>
+<div class="timeline-item"><span class="num">04 · BRIDGE</span><strong>Common concepts</strong><p>Map both outputs to four operational acoustic concepts.</p></div>
+<div class="timeline-item"><span class="num">05 · VALIDATE</span><strong>Null control</strong><p>Compare observed agreement with stratified shuffled pairings.</p></div>
+</div>
+<div class="arch">
+<div class="panel"><div class="branch-h"><span class="tag b">Path A</span><h3>Acoustic descriptors</h3></div><div class="arch-step"><span>WAV</span> <b class="arch-arrow">→</b> <span>88 eGeMAPS</span> <b class="arch-arrow">→</b> <span>CatBoost</span> <b class="arch-arrow">→</b> <span>TreeSHAP</span></div><p><strong>Question:</strong> Which measured properties of the whole recording affect this model output?</p><p class="note">A descriptor summarizes properties such as pitch, loudness, or spectral shape. Temporal location is mostly lost in this summary.</p></div>
+<div class="panel"><div class="branch-h"><span class="tag a">Path B</span><h3>Waveform representation</h3></div><div class="arch-step"><span>WAV</span> <b class="arch-arrow">→</b> <span>XLS-R</span> <b class="arch-arrow">→</b> <span>IG</span></div><p><strong>Question:</strong> Which audio samples or time intervals affect this model output?</p><p class="note">The study uses an XLS-R 300M representation with a frozen encoder and a trained linear probe.</p></div>
+</div>
+<div class="insight">To compare <strong>“which acoustic property”</strong> with <strong>“which part of time”</strong>, we need a common concept-mapping step. Without it, two different explanation types cannot be compared fairly.</div>
+</div>
+</section>
+<section class="reveal" data-slide-label="What is TreeSHAP?" id="treeshap">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">04 / Path A · concept</span><h2>TreeSHAP: which acoustic features pushed the prediction?</h2></div>
+<p class="col"><strong>TreeSHAP</strong> is an efficient way to calculate SHAP values for tree-based models such as CatBoost. A SHAP value assigns each input feature a contribution relative to the explanation's reference prediction. Positive and negative contributions can push a chosen class score up or down.</p>
+<div aria-label="Animated TreeSHAP demonstration" class="animlab" id="shapAnimation"><div class="anim-head"><div><span class="anim-tag">Interactive animation · toy model</span><h3>From decision trees to a feature explanation</h3></div><span class="anim-status" id="shAStatus">Step 1 / 12</span></div><div class="anim-controls"><button aria-pressed="false" class="primary" id="shAPlay" type="button">▶ Play</button><button id="shAPrev" type="button">← Previous</button><button id="shANext" type="button">Next step →</button><button id="shAReplay" type="button">↻ Replay</button><label class="anim-caption" for="shASpeed">Speed</label><select id="shASpeed"><option value="0.5">0.5×</option><option selected="" value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="anim-range"><span>Start</span><input aria-label="Animation step" id="shARange" max="11" min="0" step="1" type="range" value="0"/><span>Final explanation</span></div><div class="science-legend" aria-label="TreeSHAP color key"><span><i style="background:#245e9b"></i> Reference / final score</span><span><i style="background:#18734c"></i> Positive contribution (+) / active path</span><span><i style="background:#b3323b"></i> Negative contribution (−)</span></div><div aria-live="polite" class="anim-narration" id="shAnimNarr"></div><div class="anim-grid"><div class="anim-tile"><h4>01 · Follow the model's decision</h4><svg aria-label="Two toy decision trees and selected paths" id="shAnimTree" role="img" viewbox="0 0 390 210"></svg><p class="anim-caption">A simplified two-tree ensemble; not the trained CatBoost model.</p></div><div class="anim-tile"><h4>02 · Average marginal contributions</h4><div aria-label="Marginal contributions across six feature orders" class="anim-table" id="shAnimTable"></div><p class="anim-caption">L = loudness · P = pitch · S = spectral. Unrevealed features are averaged over the independent, uniform binary reference.</p></div><div class="anim-tile"><h4>03 · Explain the final score</h4><svg aria-label="Additive Shapley waterfall chart" id="shAnimWater" role="img" style="max-height:220px" viewbox="0 0 390 180"></svg></div></div><div class="anim-metrics"><div class="anim-metric"><small>Reference score</small><strong id="shAnimBase">—</strong></div><div class="anim-metric"><small>Model output</small><strong id="shAnimScore">—</strong></div><div class="anim-metric"><small>Sum of SHAP values</small><strong id="shAnimSum">—</strong></div></div><p class="anim-foot">Educational example: exact Shapley values from a toy tree ensemble. TreeSHAP computes these efficiently with a tree-specific algorithm rather than explicitly enumerating all six orders. Actual study: CatBoost + 88 eGeMAPS features.</p></div><details class="anim-deep"><summary>Explore the original detailed explanation and interactive example</summary><div class="steps-inline">
+<div class="panel"><strong>1. Begin at a reference score</strong><p>What would the model output without knowing these specific feature values?</p></div>
+<div class="panel"><strong>2. Add features in many orders</strong><p>Record how much the score changes when each feature joins.</p></div>
+<div class="panel"><strong>3. Average each feature's effect</strong><p>The result is one SHAP value per feature. TreeSHAP calculates these efficiently for trees.</p></div>
+</div><div class="rig">
+<div class="rig-head"><div><span class="kicker">Live illustrated example</span><h3>Three features → six possible joining orders</h3></div><div aria-label="Feature to trace" class="toggle" role="group"><button aria-pressed="true" data-f="0">Loudness</button><button aria-pressed="false" data-f="1">Pitch</button><button aria-pressed="false" data-f="2">Spectral</button></div></div>
+<p class="small sub">Click a feature. Its pink contribution changes depending on the order, but its SHAP value is the <strong>average</strong> across all six orders.</p>
+<div class="orders" id="orders"></div>
+<div class="sumline"><span>Average of six → <b id="shWho">Loudness</b>'s SHAP value</span><span class="v-obs" id="shAvg" style="font-size:1.25rem;font-weight:700">—</span></div>
+<div class="bars" id="shapBars"></div>
+<div class="sumline"><span>Sum of feature contributions</span><span id="shTot">—</span></div>
+<p class="note">These three-player scores are an <strong>illustration</strong>, not values from a real recording. The additive property holds for the model output being explained, relative to its chosen TreeSHAP reference. It does not identify causality.</p>
+</div></details>
+
+<div class="insight blue"><strong>TreeSHAP output in this study:</strong> 88 eGeMAPS descriptor contributions, which are later summarized into operational acoustic concept groups for comparison with IG. The full experiment is not this three-feature toy example.</div>
+</div>
+</section>
+<section class="reveal" data-slide-label="What is IG?" id="ig">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">05 / Path B · concept</span><h2>Integrated Gradients: which moments of sound mattered?</h2></div>
+<p class="col"><strong>Integrated Gradients (IG)</strong> explains a differentiable model by comparing the recording with a chosen baseline—here, silence. Instead of swapping features in different orders, IG moves smoothly along the path from silence to the full waveform and accumulates gradient-based contributions.</p>
+<div aria-label="Animated Integrated Gradients demonstration" class="animlab" id="igAnimation"><div class="anim-head"><div><span class="anim-tag">Interactive animation · computed toy example</span><h3>From silence to temporal attribution</h3></div><span class="anim-status" id="igAStatus">Step 1 / 12</span></div><div class="anim-controls"><button aria-pressed="false" class="primary" id="igAPlay" type="button">▶ Play</button><button id="igAPrev" type="button">← Previous</button><button id="igANext" type="button">Next step →</button><button id="igAReplay" type="button">↻ Replay</button><label class="anim-caption" for="igASpeed">Speed</label><select id="igASpeed"><option value="0.5">0.5×</option><option selected="" value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="anim-range"><span>Start</span><input aria-label="Animation step" id="igARange" max="11" min="0" step="1" type="range" value="0"/><span>Final explanation</span></div><div class="science-legend" aria-label="Integrated Gradients color key"><span><i style="background:#007f83"></i> Input / attribution magnitude</span><span><i style="background:#6344a5"></i> Gradient curve</span><span><i style="background:#d17808"></i> Midpoint samples</span></div><div aria-live="polite" class="anim-narration" id="igAnimNarr"></div><div class="anim-grid"><div class="anim-tile"><h4>01 · Interpolate the input</h4><svg aria-label="Schematic waveform across three time regions" id="igAnimWave" role="img" viewbox="0 0 390 137"></svg><p class="anim-caption">Three input amplitudes represented as wave-like illustrations, not actual speech samples.</p></div><div class="anim-tile"><h4>02 · Sample gradients along the path</h4><svg aria-label="Sigmoid derivative along the interpolation path" id="igAnimGrad" role="img" viewbox="0 0 390 163"></svg><p class="anim-caption">Toy model: F(x) = sigmoid(1.2x₁ + 2.5x₂ + 0.4x₃). Each input gradient scales the purple curve by its weight.</p></div><div class="anim-tile"><h4>03 · Accumulate attribution across time</h4><svg aria-label="Three-region attribution heatmap" id="igAnimAttr" role="img" style="max-height:160px" viewbox="0 0 390 122"></svg></div></div><div class="anim-metrics"><div class="anim-metric"><small>Path position α</small><strong id="igAnimAlpha">—</strong></div><div class="anim-metric"><small>Model score change</small><strong id="igAnimGap">—</strong></div><div class="anim-metric"><small>Sum of attributions</small><strong id="igAnimSum">—</strong></div></div><p class="anim-foot">Educational example: numerically computed midpoint integration (64 evaluations per path prefix). Attributions refer to three toy input coordinates, displayed in time order; not actual XLS-R attributions or real audio. The real experiment has a separate completeness audit.</p></div><details class="anim-deep"><summary>Explore the original detailed explanation and interactive example</summary><div class="steps-inline"><div class="panel"><strong>1. Silence, α = 0</strong><p>Start from a waveform of zero samples (the reference).</p></div><div class="panel"><strong>2. Fade in, 0 &lt; α &lt; 1</strong><p>Probe the model's sensitivity along the changing waveform.</p></div><div class="panel"><strong>3. Full audio, α = 1</strong><p>Integrate sensitivities to attribute the output change across audio samples.</p></div></div><div class="rig">
+<div class="rig-head"><div><span class="kicker">Live path demonstration</span><h3>Play the transition from silence to real sound</h3></div><div class="readout"><div><div class="v mono" id="igTot">—</div><div class="k">Attributions so far</div></div><div><div class="v mono v-blue" id="igGap">—</div><div class="k">Model score change</div></div></div></div>
+<svg aria-label="A model score curve as a recording fades up from silence" id="igCurve" role="img" viewbox="0 0 640 200"></svg><p class="note">The shaded score curve is a visual guide to path progress, not the integral of gradients.</p>
+<div class="slider-row"><label for="alpha">Audio fade-in position: <span class="mono" id="alphaVal">100%</span></label><input aria-label="IG path position" id="alpha" max="100" min="0" step="1" type="range" value="100"/></div>
+<div class="btn-extras"><button id="igPlay" type="button">▶ Play explanation</button><button class="ghost" id="igSilence" type="button">Start at silence</button><button class="ghost" id="igFull" type="button">Full recording</button></div>
+<div class="bars" id="igBars"></div>
+<p class="note">This is a mathematically consistent <strong>three-moment illustration</strong>, not actual model saliency. The two totals match at each dial position for this example. In real computations, the numerical integration must be checked.</p>
+</div></details>
+
+<div class="insight blue"><strong>What IG returns:</strong> attributions over audio samples or time. It does <em>not</em> directly say “pitch” or “loudness”; those words require a separate, imperfect acoustic concept bridge.</div>
+</div>
+</section>
+<section class="reveal" data-slide-label="IG reliability check" id="validity">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">06 / Reliability checkpoint</span><h2>Before believing IG, check that the numbers add up</h2></div>
+<p class="col">IG has a <strong>completeness</strong> property: the sum of the sample attributions should match the model's output difference between real audio and baseline silence, within numerical tolerance. But numerical integration can miss a sharp change near silence.</p>
+<div class="key-results"><div class="panel"><span class="kicker">Fixed 32-point integration</span><strong class="big pink">36 / 1,000</strong><p>Recordings passed the completeness check.</p></div><div class="panel"><span class="kicker">Adaptive integration</span><strong class="big green">998 / 1,000</strong><p>Recordings passed after correcting the integration procedure.</p></div><div class="panel"><span class="kicker">Interpretation</span><strong class="big">Recompute</strong><p>The paper reran the attribution-derived results with the corrected procedure.</p></div></div>
+<div class="rig"><div class="rig-head"><div class="readout"><div><div class="v mono" id="resid">—</div><div class="k">Illustrative residual error</div></div><div><div class="v mono" id="captured">—</div><div class="k">Change captured</div></div></div><div aria-label="Sampling rule" class="toggle" role="group"><button aria-pressed="true" id="tUni">Even spacing</button><button aria-pressed="false" id="tAda">Adaptive spacing</button></div></div>
+<svg aria-label="Illustrative gradient concentration near baseline and sampling locations" id="quad" role="img" viewbox="0 0 640 220"></svg>
+<div class="slider-row"><label for="nodes">Integration sample points: <span class="mono" id="nodeVal">32</span></label><input id="nodes" max="256" min="8" step="8" type="range" value="32"/></div>
+<p class="note">Mechanism illustration, not recorded XLS-R gradients. The horizontal axis is logarithmic. Select adaptive spacing to put many integration points close to silence, where the illustrative score changes rapidly.</p>
+</div>
+<div class="insight green">A failure of the <em>fixed numerical approximation</em> is not evidence that IG as a method is inherently invalid. This checkpoint matters because explanation comparisons should use numerically credible maps.</div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Concept bridge" id="bridge">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">07 / Cross-representation bridge</span><h2>How can features and time moments be compared?</h2></div>
+<p class="col">The study converts both forms of attribution into <strong>four operational acoustic concepts</strong>. On the TreeSHAP side, selected eGeMAPS descriptors belong to named groups; on the IG side, salient audio intervals are linked to detected acoustic change. Each side then assigns a dominant concept label.</p>
+<div class="scroller"><table class="tbl"><thead><tr><th>Common concept</th><th>TreeSHAP side (feature group)</th><th class="n">Features in mapping</th><th>IG side (time proxy)</th></tr></thead><tbody>
+<tr><td><strong>Loudness change</strong></td><td>Energy / loudness descriptors</td><td class="n">12</td><td>Intervals with loudness shifts</td></tr>
+<tr><td><strong>Pitch movement</strong></td><td>Pitch / F0 descriptors</td><td class="n">10</td><td>Intervals with pitch changes</td></tr>
+<tr><td><strong>Spectral change</strong></td><td>Spectral shape descriptors</td><td class="n">12</td><td>Intervals with timbre changes</td></tr>
+<tr><td><strong>Voicing transition</strong></td><td>Voicing / timing descriptors</td><td class="n">5</td><td>Voiced ↔ unvoiced transitions</td></tr>
+</tbody></table></div>
+<div class="insight">These four labels are <strong>researcher-designed comparison proxies</strong>. The 39 listed descriptors are those in the four displayed comparison groups, not all 88 eGeMAPS inputs. Matching labels would show agreement under this mapping—not validated identity of what both networks truly “heard”.</div>
+<div class="rig"><div class="rig-head"><h3 id="recTitle">Explore a paired recording from the study</h3><span class="verdict no" id="recVerdict">—</span></div><div class="rec"><div class="reccell"><span class="k">Corpus</span><span class="v" id="recCorpus">—</span></div><div class="reccell"><span class="k">True emotion</span><span class="v" id="recEmotion">—</span></div><div class="reccell" style="border-color:var(--chart-blue)"><span class="k">TreeSHAP concept</span><span class="v" id="recShap" style="color:var(--chart-blue)">—</span></div><div class="reccell" style="border-color:var(--chart-teal)"><span class="k">IG concept</span><span class="v" id="recIg" style="color:var(--chart-teal)">—</span></div></div><div class="ctrls"><button id="recDraw">Draw another paired recording</button><button class="ghost" id="recDraw10">Draw 10 and tally</button><span class="small sub mono" id="recTally"></span></div><p class="note">The encoded source supplies 996 paired concept labels. Both emotion classifiers were correct on these retained pairs. Individual displayed labels are source data, not the toy diagrams above.</p></div>
+</div>
+</section>
+<section class="reveal" data-slide-label="TreeSHAP vs IG results" id="results">
+<div class="wrap">
+<div class="sechead"><span class="kicker">08 / Core findings</span><h2>What did TreeSHAP and IG actually find?</h2></div>
+<p>For each of the <strong>996 retained paired recordings</strong>, count the dominant concept chosen on each side. This reveals which concepts each explanation pipeline <em>most often labeled dominant</em>; these are <strong>frequencies of labels, not attribution strengths</strong>.</p>
+<div class="select-row"><label for="resultCorpus">Explore the results for:</label><select id="resultCorpus"><option value="ALL">All 4 corpora (pooled)</option><option value="ERDMA">ERDMA</option><option value="KEDAS">KEDAS</option><option value="SAUDI">SAUDI</option><option value="YSED">YSED</option></select><span class="pill" id="resultN">996 paired recordings</span></div>
+<div class="result-columns">
+<div class="result-panel shap"><div class="type">PATH A · TREESHAP</div><h3>Which acoustic property?</h3><p class="small sub">Dominant mapped concept from descriptor-level attributions</p><div class="results-rows" id="shapResults"></div><div class="mini-stat" id="shapLeader">—</div><div class="mini-desc" id="shapLeaderName">—</div></div>
+<div class="result-panel ig"><div class="type">PATH B · INTEGRATED GRADIENTS</div><h3>Which moment-derived concept?</h3><p class="small sub">Dominant mapped concept from time-based attributions</p><div class="results-rows" id="igResults"></div><div class="mini-stat" id="igLeader">—</div><div class="mini-desc" id="igLeaderName">—</div></div>
+</div>
+<div class="panel"><span class="kicker">How to interpret this pattern</span><p class="anecdote" id="corpusResultInsight">TreeSHAP often chooses spectral change, while IG often chooses pitch movement—but frequency alone does not establish whether their per-recording choices match.</p><p class="note">Change the corpus selector to see how these distributions vary. KEDAS contributes many more matched pairs than SAUDI, so the pooled percentages should not be treated as a universal cross-corpus pattern.</p></div>
+<div class="insight blue">The next question is <strong>not</strong> “Do these two bar charts look different?” It is <strong>“On the same recording, do the two labels match more often than chance, after accounting for corpus and emotion?”</strong></div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Null-controlled comparison" id="null">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">09 / Main agreement test</span><h2>19.78% agreement sounds low. But low compared with what?</h2></div>
+<p class="col">Among the 996 paired examples, TreeSHAP and IG chose the same concept <strong>197 times</strong> (<strong>19.78%</strong>). To know whether that is meaningful, the paper uses a <strong>stratified permutation test</strong>.</p>
+<div class="steps-inline"><div class="panel"><strong>Keep each stratum</strong><p>Only shuffle among recordings that share the same corpus and emotion.</p></div><div class="panel"><strong>Break the actual pairing</strong><p>Randomly re-pair IG and TreeSHAP labels. If no recording-level link exists, this should look similar.</p></div><div class="panel"><strong>Compare distributions</strong><p>Ask whether the real agreement falls unusually far from the shuffled reference.</p></div></div>
+<div class="rig agreement-lab" id="agreementAnimation">
+<div class="rig-head"><div><span class="kicker">Animated demonstration</span><h3>How do we know if agreement is more than chance?</h3></div><span class="agreement-status" id="agStatus">Step 1 / 6</span></div>
+<p class="small sub">Follow eight selected real concept pairs from two corpus × emotion groups (four pairs per group). The selected example illustrates the mechanism, not a representative estimate; the full test below uses all 996 pairs.</p>
+<div class="science-legend"><span><i style="background:#245e9b"></i>TreeSHAP</span><span><i style="background:#007f83"></i>IG</span><span><i style="background:#18734c"></i>Match</span><span><i style="background:#b3323b"></i>No match</span><span><i style="background:#d17808"></i>Reassigned IG label</span></div>
+<div id="agNarr" class="agreement-narr" aria-live="polite"></div>
+<div class="agreement-grid" id="agGroups"></div>
+<div class="agreement-metrics"><div><small>Displayed example</small><strong id="agMini">—</strong></div><div><small>Full study: observed</small><strong id="agObserved">—</strong></div><div><small>Full study: null mean</small><strong id="agNull">—</strong></div></div>
+<div id="agConclusion" hidden><div class="ag-compare"><div><span>Observed agreement</span><div class="ag-track"><b style="width:79.12%;background:#d17808"></b></div><strong>19.78%</strong></div><div><span>Expected by chance</span><div class="ag-track"><b style="width:79.48%;background:#245e9b"></b></div><strong>19.87%</strong></div></div><p class="small">Scale: 0–25%. Difference: −0.09 percentage points. Reported two-sided p = 0.9586 (20,000 permutations). No detected beyond-chance alignment under this concept mapping; this does not prove equivalence.</p></div>
+<div class="ctrls"><button id="agPlay" aria-pressed="false" class="ag-primary">▶ Play</button><button id="agPrev" class="ghost">← Previous</button><button id="agNext" class="ghost">Next step →</button><button id="agReplay" class="ghost">↻ Replay</button><label for="agSpeed">Speed</label><select id="agSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<label for="agRange" class="small">Animation timeline</label><input id="agRange" type="range" min="0" max="5" value="0" step="1"/>
+<p class="note">The example shuffles only the displayed subset, not all recordings. Use the live histogram below for the full stratified permutation simulation.</p>
+</div>
+<div class="rig"><div class="readout"><div><div class="v v-obs mono">19.78%</div><div class="k">Observed match rate</div></div><div><div class="v v-null mono" id="nullMean">—</div><div class="k">Shuffled mean</div></div><div><div class="v mono" id="runCount">0</div><div class="k">Shuffles run live</div></div><div><div class="v mono" id="beatCount">—</div><div class="k">Approx. two-sided p</div></div></div>
+<svg aria-label="Chance agreement distribution under label-pair permutations" id="hist" role="img" viewbox="0 0 640 230"></svg>
+<div class="ctrls"><button id="b1">Shuffle once</button><button class="ghost" id="b200">Shuffle 200×</button><button class="ghost" id="bReset">Reset test</button></div>
+<p class="note">The browser reruns permutations on the 996 encoded concept pairs. The exact simulation result varies with random shuffles. The paper reports <strong>two-sided p = 0.9586</strong> using 20,000 shuffles. A large p value does not prove that the underlying models use different acoustic mechanisms; it means these mapped labels provide no evidence of beyond-chance paired agreement.</p>
+</div>
+<div class="insight">The observed <strong>19.78%</strong> is almost the same as the null expectation of about <strong>19.87%</strong>. Under this operational concept mapping, there is <strong>no detected above-chance alignment</strong> between TreeSHAP and IG explanations.</div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Why trust the test?" id="confidence">
+<div class="wrap wide">
+<div class="sechead col"><span class="kicker">10 / Sanity checks &amp; effect size</span><h2>A null result matters only if the test can detect a real signal</h2></div>
+<p class="col">Three <strong>positive controls</strong> compare two views of the same representation. Their observed agreement exceeds chance, so the procedure demonstrably can detect agreement when it is present.</p>
+<div class="panel bars" id="ctrlBars"></div>
+<div class="two">
+<div class="rig"><h3>Inject agreement on purpose</h3><p class="small sub">Artificially copy some TreeSHAP labels onto the IG side, then repeat the shuffled comparison.</p><div class="readout"><div><div class="v v-obs mono" id="injObs">—</div><div class="k">Observed</div></div><div><div class="v v-null mono" id="injNull">—</div><div class="k">Shuffled mean</div></div><div><div class="v mono" id="injExc">—</div><div class="k">Excess</div></div><div><div class="v mono" id="injVerdict">—</div><div class="k">Over threshold?</div></div></div><svg aria-label="Injection demonstration comparing observed and shuffled agreement" id="injBar" role="img" viewbox="0 0 640 86"></svg><div class="slider-row"><label for="inj">Share with planted agreement: <span class="mono" id="injVal">0%</span></label><input id="inj" max="20" min="0" step="1" type="range" value="0"/></div><p class="note">Stochastic illustration, based on real label pairs. “Over threshold” tests the paper's 2.7 percentage-point minimum detectable excess, not a new formal p-value for this slider run.</p></div>
+<div class="rig"><h3>How high could agreement ever go?</h3><p class="small sub">Different label frequencies constrain the maximum possible match rate, even if pairing were optimal.</p><svg aria-label="Observed agreement relative to chance and attainable ceiling" id="scale" role="img" viewbox="0 0 640 128"></svg><div class="readout"><div><div class="v mono" id="chanceV">—</div><div class="k">Chance</div></div><div><div class="v v-obs mono">19.78%</div><div class="k">Observed</div></div><div><div class="v mono" id="ceilV">—</div><div class="k">Attainable ceiling</div></div></div><p class="note">The ceiling is calculated using concept label marginals within corpus × emotion groups. It is an upper bound under this pairing constraint, not a measured performance score.</p></div>
+</div>
+</div>
+</section>
+<section class="story-end reveal" data-slide-label="Conclusion" id="takeaway">
+<div class="wrap">
+<div class="sechead"><span class="kicker">11 / Final message</span><h2>Reliable explainability is more than producing a beautiful heatmap.</h2></div>
+<div class="key-results"><div class="panel"><span class="kicker">Finding 01</span><strong class="big">Different favorites</strong><p>In the pooled mapped labels, TreeSHAP most often favored spectral change, while IG most often favored pitch movement.</p></div><div class="panel"><span class="kicker">Finding 02</span><strong class="big pink">≈ Chance</strong><p>197 / 996 paired matches: 19.78% observed versus about 19.87% expected under a stratified null.</p></div><div class="panel"><span class="kicker">Finding 03</span><strong class="big green">Check IG first</strong><p>Numerical completeness improved from 36/1,000 to 998/1,000 with adaptive integration.</p></div></div>
+<div class="panel"><span class="kicker">The defensible conclusion</span><p class="anecdote">“When we compare the dominant acoustic concepts assigned by two different explanation pipelines on the same correctly classified Arabic recordings, we do not find agreement beyond chance. This result holds for the study's operational mapping and tested conditions—not for every possible definition of acoustic evidence.”</p></div>
+<div class="panel"><span class="kicker">What we do not claim</span><ul><li>We do <strong>not</strong> know the ground-truth acoustic explanation, so we do not rank TreeSHAP or IG as more correct.</li><li>Different mapped concepts do <strong>not</strong> prove different causal mechanisms inside the models.</li><li>Utterance-level splits do <strong>not</strong> establish generalization to unseen speakers.</li><li>Differences across the four corpora cannot be attributed to dialect alone; collection protocols and speakers also vary.</li><li>The numerical issue concerns the initial IG integration rule, not an inherent failure of IG.</li></ul></div>
+<div class="insight blue">One-sentence ending for a talk: <strong>“Before interpreting an AI explanation as acoustic evidence, verify its numerical reliability, define what can be compared, and test agreement against a chance baseline.”</strong></div>
+</div>
+</section>
+<section class="reveal" data-slide-label="Glossary" id="glossary">
+<div class="wrap"><div class="sechead"><span class="kicker">12 / Quick reference</span><h2>Terms in plain language</h2></div><div class="panel" style="border-left:3px solid #a63e6a"><span class="kicker">Technical appendix · animated explanation</span><h3>How can we trust the acoustic feature mapping?</h3><p>Explore the shared concepts, a pitch-movement example, reliability checks, and defense-ready questions.</p><a href="feature_mapping.html" style="display:inline-block;align-self:flex-start;padding:10px 16px;border:1px solid #a63e6a;background:#a63e6a;color:white;text-decoration:none;font:600 15px Arial,sans-serif;border-radius:2px">Open Feature Mapping &amp; Validation →</a></div><div class="panel">
+<details><summary>Speech Emotion Recognition (SER)</summary><p>Predict an emotion label from a speech recording using acoustic or learned audio features.</p></details>
+<details><summary>eGeMAPS and CatBoost</summary><p>eGeMAPS: a standardized set of 88 acoustic descriptors. CatBoost: a gradient-boosted tree model trained on features here.</p></details>
+<details><summary>TreeSHAP and the SHAP baseline</summary><p>Computes per-feature contributions for a tree model relative to its reference output. It averages the effect of including features across possible subsets or orders, using an efficient tree algorithm. Its baseline is not automatically an audio waveform of silence.</p></details>
+<details><summary>XLS-R and frozen encoder / linear probe</summary><p>XLS-R learns audio representations. In the study's setup, its encoder stays fixed and a downstream linear classifier is trained.</p></details>
+<details><summary>Integrated Gradients (IG) and silence</summary><p>Fades a waveform from a zero-audio baseline to the full audio and integrates model gradients to attribute the difference in output.</p></details>
+<details><summary>Efficiency versus completeness</summary><p>Both are additive accounting properties, but they are defined relative to their respective baselines/reference outputs. They do not make SHAP attributions and IG time maps identical quantities.</p></details>
+<details><summary>Stratified permutation test and p-value</summary><p>Shuffle pairings inside each corpus × emotion group to build a chance reference. A p-value measures how unusual the observed test statistic would be under the null; here a value near 0.96 is highly compatible with the null.</p></details>
+<details><summary>Minimum detectable effect (MDE)</summary><p>The paper describes a design sensitivity of 2.7 percentage points. Very small genuine effects may not have been detectably separated from chance.</p></details>
+<details><summary>Positive control / attainable ceiling</summary><p>Positive controls show the method recognizes known agreement. A ceiling bounds the match rate possible given fixed label proportions.</p></details>
+</div></div>
+</section>
+<footer><div class="wrap footer-inner"><p class="small"><strong>Source:</strong> <em>Reliable Explainability Across Four Arabic Speech Emotion Corpora: A Null-Controlled Cross-Representation Comparison</em>. This interactive site uses the 996 concept-pair labels and summary results embedded in the uploaded original. Interactive method demonstrations are expressly illustrative.</p><p class="small">No tracking • No build tools • Works locally (optional online fonts)</p></div></footer>
+<div class="present-float" id="presentationControls"><button class="ghost" id="slidePrev" title="Previous section / left arrow">←</button><span id="slidePosition">1 / 14</span><button id="slideNext" title="Next section / right arrow">→</button><button class="ghost" id="presentExit" title="Exit presentation / Esc">✕</button></div>
+<script>(function(){
+  "use strict";
+  var D = {"strata":["ERDMA Angry","ERDMA Happy","ERDMA Neutral","ERDMA Sad","KEDAS Angry","KEDAS Happy","KEDAS Neutral","KEDAS Sad","SAUDI Angry","SAUDI Happy","SAUDI Neutral","SAUDI Sad","YSED Angry","YSED Happy","YSED Neutral","YSED Sad"],"s":"0000000000000000000000000000000000000000000000001111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222333333333333333333333333333333333333333333333333333344444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444455555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555566666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777888888888899999aaaaabbbbbcccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffff","a":"200222000200222220022000222220022222220202222222022222222202222221120222122121111110000000022222220220002000002000000222220000000000000000000022220102222222222222022222222000200000000200102122102202222222322222223322232322222202232332323202222323222220332223220222222222233032220322220202220022202333232022322233232222222222302202222222202222322222223213212332232222122313222322222202222332222223032232222303232322332202322233223230222233322223210212233321222222322032032323222220223232222222223232333333231333223223332323201330223322330332322323212132230321333331313113033123333013323030231002323222331331333233222233222303032032233333313231330033103123331113111031313131313131333301301313133100333010030133301132333313303333133333333133123331033111311233131011132213131313111201031003320011311111111100020211111100000000000000000000000000000000000000000000000121111100111110110111101101111111110011010110000000000000000010000000100000000000000000000000000000111010000000000001101100000011001000","b":"311112111203312310213121111201120321130131011313111111011331131111332011211011111113333331011111111111131311311120111101111113121131111113011131111131121101111111101130111312211111111111131113321213303230101020031321033231233301003133101010131201000110021030123223232011011311111111310100111111011103110110213313031230000000101201301013103211001011110113113310021100221332333202030000001110313000131001203210101211300001310130013031102131110110011033231103131210000110131310110331133102113110133110303301010112300130100033033013331201031233313320023030131230033121111310113101113300111301111100303312303010333000302112013310310110101111021223031200130002330333300110023000001033310011303310011021013032032000133030000000130110331111301313123000311032200031013000111113320131313122110120011031310211100203020101133001011111331131201113112111321212121113111111131111103113111033031111131111111111111111131111111013111231101111111113121211111111111310311110313111111111111131131111111311011111131111"};
+  var CONCEPT=["Loudness change","Pitch movement","Spectral change","Voicing transition"];
+  var d36=function(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=parseInt(s[i],36);return a;};
+  var S=d36(D.s),A=d36(D.a),B=d36(D.b),N=S.length;
+  var OBS=197/N*100;
+  var fmt=function(x,n){return x.toFixed(n===undefined?2:n);};
+
+  var groups={};for(var i=0;i<N;i++){(groups[S[i]]=groups[S[i]]||[]).push(i);}
+  var G=Object.keys(groups).map(function(k){return groups[k];});
+
+  function shuffledRate(Bv){
+    var m=0;
+    for(var g=0;g<G.length;g++){
+      var idx=G[g],L=idx.length,perm=new Int32Array(L),j;
+      for(j=0;j<L;j++)perm[j]=idx[j];
+      for(j=L-1;j>0;j--){var r=(Math.random()*(j+1))|0,t=perm[j];perm[j]=perm[r];perm[r]=t;}
+      for(j=0;j<L;j++){if(A[idx[j]]===Bv[perm[j]])m++;}
+    }
+    return m/N*100;
+  }
+
+  /* ---- 03 recording explorer ---- */
+  var tally={n:0,m:0};
+  function drawRec(){
+    var i=(Math.random()*N)|0, parts=D.strata[S[i]].split(" ");
+    document.getElementById("recCorpus").textContent=parts[0];
+    document.getElementById("recEmotion").textContent=parts[1];
+    document.getElementById("recShap").textContent=CONCEPT[A[i]];
+    document.getElementById("recIg").textContent=CONCEPT[B[i]];
+    var same=A[i]===B[i], v=document.getElementById("recVerdict");
+    v.textContent=same?"same pick":"different pick";
+    v.className="verdict "+(same?"yes":"no");
+    tally.n++; if(same)tally.m++;
+    document.getElementById("recTally").textContent=tally.n>1?(tally.m+" of "+tally.n+" matched so far"):"";
+  }
+  document.getElementById("recDraw").onclick=drawRec;
+  document.getElementById("recDraw10").onclick=function(){for(var k=0;k<10;k++)drawRec();};
+
+  /* ---- 04 permutation ---- */
+  var samples=[],sum=0,hist=document.getElementById("hist");
+  function run(k){for(var i=0;i<k;i++){var v=shuffledRate(B);samples.push(v);sum+=v;}drawHist();}
+  function drawHist(){
+    document.getElementById("runCount").textContent=samples.length;
+    var mu=samples.length?sum/samples.length:0;
+    document.getElementById("nullMean").textContent=samples.length?fmt(mu)+"%":"—";
+    /* Two-sided, as in the paper: how often does chance land at least as far
+       from the shuffled mean as the real value does? */
+    var dObs=Math.abs(OBS-mu),far=0,q;
+    for(q=0;q<samples.length;q++){if(Math.abs(samples[q]-mu)>=dObs-1e-9)far++;}
+    document.getElementById("beatCount").textContent=samples.length?fmt(far/samples.length,3):"—";
+    var LO=14,HI=27,BIN=0.4,nb=Math.round((HI-LO)/BIN),c=new Array(nb).fill(0),mx=1,i;
+    for(i=0;i<samples.length;i++){var b=Math.floor((samples[i]-LO)/BIN);if(b>=0&&b<nb){c[b]++;if(c[b]>mx)mx=c[b];}}
+    var W=640,H=230,L=34,R=10,T=14,Bm=30,pw=W-L-R,ph=H-T-Bm;
+    var X=function(v){return L+(v-LO)/(HI-LO)*pw;},s=[];
+    s.push('<line x1="'+L+'" y1="'+(T+ph)+'" x2="'+(W-R)+'" y2="'+(T+ph)+'" stroke="var(--line)"/>');
+    for(var v=16;v<=26;v+=2){
+      s.push('<line x1="'+X(v).toFixed(1)+'" y1="'+(T+ph)+'" x2="'+X(v).toFixed(1)+'" y2="'+(T+ph+4)+'" stroke="var(--line)"/>');
+      s.push('<text class="axis" x="'+X(v).toFixed(1)+'" y="'+(T+ph+16)+'" text-anchor="middle">'+v+'%</text>');
+    }
+    s.push('<text class="axis" x="'+L+'" y="'+(T+ph+27)+'">agreement after the pairing is shuffled</text>');
+    var bw=pw/nb;
+    for(i=0;i<nb;i++){if(!c[i])continue;var h=c[i]/mx*ph;
+      s.push('<rect x="'+(L+i*bw).toFixed(1)+'" y="'+(T+ph-h).toFixed(1)+'" width="'+Math.max(bw-1,1).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="var(--chart-blue)" opacity="0.55"/>');}
+    s.push('<line x1="'+X(OBS).toFixed(1)+'" y1="'+T+'" x2="'+X(OBS).toFixed(1)+'" y2="'+(T+ph)+'" stroke="var(--chart-orange)" stroke-width="2"/>');
+    s.push('<line x1="'+(W-R-104)+'" y1="'+(T+6)+'" x2="'+(W-R-94)+'" y2="'+(T+6)+'" stroke="var(--chart-orange)" stroke-width="2"/>');
+    s.push('<text class="axis" x="'+(W-R-88)+'" y="'+(T+9)+'" fill="var(--chart-orange)">observed 19.78%</text>');
+    hist.innerHTML=s.join("");
+  }
+  document.getElementById("b1").onclick=function(){run(1);};
+  document.getElementById("b200").onclick=function(){run(200);};
+  document.getElementById("bReset").onclick=function(){samples=[];sum=0;drawHist();};
+
+
+  /* Agreement animation — real encoded subset, separate from full live test. */
+  (function(){
+    const $=id=>document.getElementById(id), box=$('agGroups');
+    const chosen=[G[0].slice(9,13),G[4].slice(17,21)];
+    const order=[1,2,3,0], blues='#245e9b',teal='#007f83',green='#18734c',red='#b3323b',orange='#d17808';
+    const names=CONCEPT.map(v=>v.replace(' change','').replace(' movement','').replace(' transition',''));
+    const y=i=>48+i*39;
+    let step=0,timer=null;
+    const messages=[
+      'Start with the original pairs. Each row is one recording. Both methods have already been mapped to the same four acoustic concept labels.',
+      'Count exact matches: green means the two labels agree; red means they differ. We are comparing dominant concepts, not emotion predictions.',
+      'Now break the recording-level pairing. Keep TreeSHAP fixed; move IG labels only within their own corpus × emotion group. This preserves each method’s label counts inside each group.',
+      'Count again after reassignment. Even with broken recording-level links, matching labels can occur by chance. One shuffle alone is not enough.',
+      'Repeat the full stratified shuffle to build a chance distribution. The histogram below runs on all 996 pairs, not just these eight examples.',
+      'Compare with the paper’s reported reference: 19.78% observed versus about 19.87% expected by chance. The observed result is not unusually far from chance.'
+    ];
+    chosen.forEach((ids,g)=>{
+      const holder=document.createElement('div'); holder.className='ag-group';
+      holder.innerHTML=`<h4>${D.strata[S[ids[0]]]}</h4><svg viewBox="0 0 390 218" role="img" aria-label="Four displayed concept pairs from ${D.strata[S[ids[0]]]}"><text x="74" y="14" fill="${blues}" font-size="12" font-weight="bold" text-anchor="middle">TreeSHAP</text><text x="310" y="14" fill="${teal}" font-size="12" font-weight="bold" text-anchor="middle">Integrated Gradients</text>${ids.map((id,i)=>`<line id="agLine${g}-${i}" class="ag-line" x1="138" y1="${y(i)}" x2="245" y2="${y(i)}" stroke="#cbd5e1" stroke-width="2"/><text id="agMark${g}-${i}" x="192" y="${y(i)-5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569"></text><rect x="6" y="${y(i)-13}" width="132" height="26" fill="#edf3fa" stroke="${blues}"/><text x="72" y="${y(i)+4}" text-anchor="middle" font-size="12" fill="#173d65">${names[A[id]]}</text><g id="agMove${g}-${i}" class="ag-moving"><rect x="245" y="${y(i)-13}" width="138" height="26" fill="#e8f5f4" stroke="${teal}"/><text x="314" y="${y(i)+4}" text-anchor="middle" font-size="12" fill="#00585b">${names[B[id]]}</text></g>`).join('')}<text x="195" y="210" text-anchor="middle" fill="#64748b" font-size="10">Four selected concept pairs</text></svg>`;box.appendChild(holder);
+    });
+    function stop(){clearInterval(timer);timer=null;$('agPlay').textContent='▶ Play';$('agPlay').setAttribute('aria-pressed','false')}
+    function render(v,runLive=true){
+      step=Math.max(0,Math.min(5,v));$('agRange').value=step;$('agStatus').textContent=`Step ${step+1} / 6`;$('agNarr').textContent=messages[step];$('agPrev').disabled=step===0;$('agNext').disabled=step===5;
+      let count=0;const moved=step>=2;
+      chosen.forEach((ids,g)=>ids.forEach((id,i)=>{
+        const src=moved?order[i]:i,match=A[id]===B[ids[src]];if(match)count++;
+        const dest=moved?order.indexOf(i):i;const node=$(`agMove${g}-${i}`);node.style.transform=`translateY(${39*(dest-i)}px)`;node.querySelector('rect').setAttribute('stroke',step===2?orange:teal);
+        const line=$(`agLine${g}-${i}`),mark=$(`agMark${g}-${i}`);const reveal=step===1||step>=3;
+        line.setAttribute('stroke',reveal?(match?green:red):step===2?orange:'#cbd5e1');line.setAttribute('opacity',reveal?'1':'.65');mark.textContent=reveal?(match?'✓ Match':'× Different'):'';mark.setAttribute('fill',match?green:red);
+      }));
+      $('agMini').textContent=(step===1||step>=3)?`${count} / 8 (${(count/8*100).toFixed(1)}%)`:'—';$('agObserved').textContent=step>=4?'19.78%':'—';$('agNull').textContent=step===5?'19.87%':'—';$('agConclusion').hidden=step!==5;
+      if(step===4&&runLive){run(200)}
+      if(step===5)stop();
+    }
+    function play(){if(timer){stop();return}if(step===5)render(0,false);$('agPlay').textContent='Ⅱ Pause';$('agPlay').setAttribute('aria-pressed','true');timer=setInterval(()=>render(step+1),3000/Number($('agSpeed').value))}
+    $('agPlay').onclick=play;$('agPrev').onclick=()=>{stop();render(step-1,false)};$('agNext').onclick=()=>{stop();render(step+1)};$('agReplay').onclick=()=>{stop();render(0,false);play()};$('agRange').oninput=()=>{stop();render(Number($('agRange').value),false)};$('agSpeed').onchange=()=>{if(timer){stop();play()}};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});if('IntersectionObserver'in window)new IntersectionObserver(es=>{if(es.some(e=>!e.isIntersecting))stop()}).observe($('agreementAnimation'));render(0,false);
+  })();
+
+  /* ---- 05 injection ---- */
+  var injSvg=document.getElementById("injBar");
+  function runInjection(rho){
+    var Bv=new Uint8Array(N),i;
+    for(i=0;i<N;i++)Bv[i]=(Math.random()<rho)?A[i]:B[i];
+    var m=0;for(i=0;i<N;i++)if(A[i]===Bv[i])m++;
+    var obs=m/N*100,acc=0,R=120;
+    for(i=0;i<R;i++)acc+=shuffledRate(Bv);
+    var nul=acc/R,exc=obs-nul,det=exc>=2.7;
+    document.getElementById("injObs").textContent=fmt(obs)+"%";
+    document.getElementById("injNull").textContent=fmt(nul)+"%";
+    var e=document.getElementById("injExc");
+    e.textContent=(exc>=0?"+":"")+fmt(exc,2)+" pp";
+    e.style.color=det?"var(--good)":"var(--ink)";
+    var vd=document.getElementById("injVerdict");
+    vd.textContent=det?"yes":"no";vd.style.color=det?"var(--good)":"var(--ink-faint)";
+    var W=640,L=8,Rr=8,pw=W-L-Rr,X=function(v){return L+v/45*pw;},s=[];
+    s.push('<line x1="'+L+'" y1="58" x2="'+(W-Rr)+'" y2="58" stroke="var(--line)"/>');
+    for(var t=0;t<=45;t+=5){s.push('<text class="axis" x="'+X(t).toFixed(1)+'" y="74" text-anchor="middle">'+t+'%</text>');}
+    s.push('<rect x="'+L+'" y="20" width="'+(X(nul)-L).toFixed(1)+'" height="14" fill="var(--ink-faint)" opacity="0.45"/>');
+    s.push('<rect x="'+L+'" y="36" width="'+(X(obs)-L).toFixed(1)+'" height="14" fill="'+(det?"var(--good)":"var(--chart-teal)")+'"/>');
+    s.push('<text class="axis" x="'+(X(nul)+5).toFixed(1)+'" y="31">shuffled '+fmt(nul,1)+'%</text>');
+    s.push('<text class="axis" x="'+(X(obs)+5).toFixed(1)+'" y="47">observed '+fmt(obs,1)+'%</text>');
+    injSvg.innerHTML=s.join("");
+  }
+  var injEl=document.getElementById("inj");
+  injEl.oninput=function(){
+    var rho=+injEl.value/100;
+    document.getElementById("injVal").textContent=injEl.value+"%";
+    runInjection(rho);
+  };
+
+  /* ---- 06 ceiling, computed from the marginals ---- */
+  (function(){
+    var ceil=0,chance=0;
+    for(var g=0;g<G.length;g++){
+      var idx=G[g],n=idx.length,ca=[0,0,0,0],cb=[0,0,0,0],i;
+      for(i=0;i<n;i++){ca[A[idx[i]]]++;cb[B[idx[i]]]++;}
+      for(i=0;i<4;i++){ceil+=Math.min(ca[i],cb[i]);chance+=ca[i]*cb[i]/n;}
+    }
+    var C=ceil/N*100,H=chance/N*100;
+    document.getElementById("ceilV").textContent=fmt(C)+"%";
+    document.getElementById("chanceV").textContent=fmt(H)+"%";
+    var W=640,L=10,R=10,pw=W-L-R,X=function(v){return L+v/100*pw;},s=[];
+    s.push('<rect x="'+L+'" y="34" width="'+(X(H)-L).toFixed(1)+'" height="26" fill="var(--ink-faint)" opacity="0.28"/>');
+    s.push('<rect x="'+X(H).toFixed(1)+'" y="34" width="'+(X(C)-X(H)).toFixed(1)+'" height="26" fill="var(--chart-blue)" opacity="0.3"/>');
+    s.push('<rect x="'+X(C).toFixed(1)+'" y="34" width="'+(X(100)-X(C)).toFixed(1)+'" height="26" fill="var(--line)" opacity="0.5"/>');
+    s.push('<line x1="'+X(OBS).toFixed(1)+'" y1="26" x2="'+X(OBS).toFixed(1)+'" y2="68" stroke="var(--chart-orange)" stroke-width="2"/>');
+    s.push('<text class="axis" x="'+X(OBS).toFixed(1)+'" y="20" text-anchor="middle" fill="var(--chart-orange)">observed</text>');
+    s.push('<text class="axis" x="'+(L+4)+'" y="80">chance floor</text>');
+    s.push('<text class="axis" x="'+((X(H)+X(C))/2).toFixed(1)+'" y="80" text-anchor="middle">the only room a real effect had</text>');
+    s.push('<text class="axis" x="'+((X(C)+X(100))/2).toFixed(1)+'" y="80" text-anchor="middle">impossible</text>');
+    s.push('<line x1="'+L+'" y1="92" x2="'+(W-R)+'" y2="92" stroke="var(--line)"/>');
+    for(var t=0;t<=100;t+=20){s.push('<text class="axis" x="'+X(t).toFixed(1)+'" y="106" text-anchor="middle">'+t+'%</text>');}
+    document.getElementById("scale").innerHTML=s.join("");
+  })();
+
+  /* ---- 07 quadrature ---- */
+  var TAU=0.004,dF=function(a){return Math.exp(-a/TAU)/TAU;},adaptive=false;
+  function nodesFor(n){var out=[],i;
+    if(adaptive){var lo=Math.log(1e-6),hi=0;for(i=0;i<n;i++)out.push(Math.exp(lo+(hi-lo)*(i+0.5)/n));}
+    else{for(i=0;i<n;i++)out.push((i+0.5)/n);}
+    return out;}
+  function estimate(n){var i,acc=0;
+    if(adaptive){var lo=Math.log(1e-6),hi=0;
+      for(i=0;i<n;i++){var a=Math.exp(lo+(hi-lo)*(i+0.5)/n);acc+=dF(a)*a*(hi-lo)/n;}}
+    else{for(i=0;i<n;i++)acc+=dF((i+0.5)/n)/n;}
+    return acc;}
+  function drawQuad(){
+    var n=+document.getElementById("nodes").value;
+    document.getElementById("nodeVal").textContent=n;
+    var est=estimate(n),truth=1-Math.exp(-1/TAU),res=Math.abs(est-truth);
+    document.getElementById("resid").textContent=res<0.001?"< 0.001":fmt(res,3);
+    document.getElementById("captured").textContent=fmt(Math.min(est/truth,1)*100,1)+"%";
+    var W=640,H=220,L=40,R=12,T=14,Bm=32,pw=W-L-R,ph=H-T-Bm;
+    var lo=-5,hi=0,X=function(a){return L+(Math.log(Math.max(a,1e-5))/Math.LN10-lo)/(hi-lo)*pw;};
+    var mxY=dF(0),Y=function(v){return T+ph-Math.min(v/mxY,1)*ph;},s=[],i,pts=[];
+    for(i=0;i<=260;i++){var a=Math.pow(10,lo+(hi-lo)*i/260);pts.push(X(a).toFixed(1)+","+Y(dF(a)).toFixed(1));}
+    s.push('<line x1="'+L+'" y1="'+(T+ph)+'" x2="'+(W-R)+'" y2="'+(T+ph)+'" stroke="var(--line)"/>');
+    var ticks=[[1e-5,"0.001%"],[1e-4,"0.01%"],[1e-3,"0.1%"],[1e-2,"1%"],[1e-1,"10%"],[1,"100%"]];
+    for(i=0;i<ticks.length;i++){var tx=X(ticks[i][0]);
+      s.push('<line x1="'+tx.toFixed(1)+'" y1="'+(T+ph)+'" x2="'+tx.toFixed(1)+'" y2="'+(T+ph+4)+'" stroke="var(--line)"/>');
+      s.push('<text class="axis" x="'+tx.toFixed(1)+'" y="'+(T+ph+16)+'" text-anchor="middle">'+ticks[i][1]+'</text>');}
+    s.push('<text class="axis" x="'+L+'" y="'+(T+ph+28)+'">volume-dial position (logarithmic)</text>');
+    s.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--chart-blue)" stroke-width="2"/>');
+    var nd=nodesFor(n);
+    for(i=0;i<nd.length;i++){if(nd[i]<1e-5)continue;
+      s.push('<circle cx="'+X(nd[i]).toFixed(1)+'" cy="'+(T+ph).toFixed(1)+'" r="2.6" fill="var(--chart-teal)"/>');}
+    s.push('<text class="axis" x="'+(W-R)+'" y="'+(T+10)+'" text-anchor="end">model sensitivity</text>');
+    document.getElementById("quad").innerHTML=s.join("");
+  }
+  document.getElementById("nodes").oninput=drawQuad;
+  document.getElementById("tUni").onclick=function(){adaptive=false;this.setAttribute("aria-pressed","true");document.getElementById("tAda").setAttribute("aria-pressed","false");drawQuad();};
+  document.getElementById("tAda").onclick=function(){adaptive=true;this.setAttribute("aria-pressed","true");document.getElementById("tUni").setAttribute("aria-pressed","false");drawQuad();};
+
+  /* ---- 08 positive controls ---- */
+  var CT=[["IG 20 bins vs IG 30 bins",77.95,38.92,true],
+          ["IG 20 bins vs IG 10 bins",66.37,36.88,true],
+          ["TreeSHAP split in half",41.77,36.44,true],
+          ["TreeSHAP vs IG",19.78,19.87,false]];
+  var bs=[];
+  for(var q=0;q<CT.length;q++){var r=CT[q],col=r[3]?"var(--chart-teal)":"var(--chart-blue)";
+    bs.push('<div class="barrow"><div class="barlab">'+r[0]
+      +'<div class="bartrack"><div class="barfill" style="width:'+r[1]+'%;background:'+col+'"></div></div>'
+      +'<div class="bartrack" style="margin-top:3px"><div class="barfill" style="width:'+r[2]+'%;background:var(--ink-faint)"></div></div>'
+      +'</div><div class="barval">'+fmt(r[1],1)+'%</div></div>');}
+  bs.push('<p class="note">Coloured bar: observed agreement. Grey bar beneath it: agreement by chance.</p>');
+  document.getElementById("ctrlBars").innerHTML=bs.join("");
+
+
+  /* ---- 03 Shapley: every joining order, computed live ---- */
+  var SH_NAME=["Loudness","Pitch","Spectral"],SH_SHORT=["Loud","Pitch","Spec"],SH_K=["L","P","S"];
+  var V={"":0.25,"L":0.45,"P":0.35,"S":0.30,"LP":0.70,"LS":0.55,"PS":0.40,"LPS":0.82};
+  var ORD=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  function vkey(set){var o="",i;for(i=0;i<3;i++)if(set.indexOf(i)>=0)o+=SH_K[i];return o;}
+  var PHI=[0,0,0];
+  (function(){
+    for(var o=0;o<ORD.length;o++){var cur=[],i;
+      for(i=0;i<3;i++){var f=ORD[o][i],b=V[vkey(cur)];cur.push(f);PHI[f]+=V[vkey(cur)]-b;}}
+    for(var j=0;j<3;j++)PHI[j]/=ORD.length;
+  })();
+  var traced=0;
+  function drawShap(){
+    var rows=[],o,i;
+    for(o=0;o<ORD.length;o++){
+      var cur=[],chain=['<span class="step">none '+V[""].toFixed(2)+'</span>'],mine=0;
+      for(i=0;i<3;i++){
+        var f=ORD[o][i],before=V[vkey(cur)];cur.push(f);
+        var after=V[vkey(cur)],hit=(f===traced);
+        if(hit)mine=after-before;
+        chain.push('<span class="ar">&rarr;</span><span class="step'+(hit?" hit":"")+'">+'+SH_SHORT[f]+" "+after.toFixed(2)+'</span>');
+      }
+      rows.push('<div class="ordrow"><div class="ordchain">'+chain.join("")
+        +'</div><div class="orddelta hit">+'+mine.toFixed(2)+'</div></div>');
+    }
+    document.getElementById("orders").innerHTML=rows.join("");
+    document.getElementById("shWho").textContent=SH_NAME[traced];
+    document.getElementById("shAvg").textContent=PHI[traced].toFixed(3);
+    var mx=Math.max(PHI[0],PHI[1],PHI[2]),bs=[];
+    for(i=0;i<3;i++){
+      bs.push('<div class="barrow"><div class="barlab">'+SH_NAME[i]
+        +'<div class="bartrack"><div class="barfill" style="width:'+(PHI[i]/mx*100).toFixed(1)
+        +'%;background:'+(i===traced?"var(--chart-teal)":"var(--ink-faint)")+'"></div></div></div>'
+        +'<div class="barval">'+PHI[i].toFixed(3)+'</div></div>');
+    }
+    document.getElementById("shapBars").innerHTML=bs.join("");
+    var tot=PHI[0]+PHI[1]+PHI[2];
+    document.getElementById("shTot").textContent=tot.toFixed(3)+"  =  "+V["LPS"].toFixed(2)+" − "+V[""].toFixed(2);
+  }
+  (function(){
+    var btns=document.querySelectorAll("[data-f]");
+    for(var i=0;i<btns.length;i++){
+      btns[i].onclick=function(){
+        traced=+this.getAttribute("data-f");
+        for(var j=0;j<btns.length;j++)btns[j].setAttribute("aria-pressed",btns[j]===this?"true":"false");
+        drawShap();
+      };
+    }
+  })();
+
+  /* ---- 04 Integrated Gradients along the path ---- */
+  var IG_W=[1.2,2.5,0.4],IG_X=[0.8,0.6,0.9];
+  var IG_LAB=["Early moment (0.0–0.4 s)","Middle moment (0.4–0.8 s)","Late moment (0.8–1.2 s)"];
+  var sig=function(t){return 1/(1+Math.exp(-t));};
+  var WX=IG_W[0]*IG_X[0]+IG_W[1]*IG_X[1]+IG_W[2]*IG_X[2],F0=sig(0);
+  function igAt(a){var gap=sig(a*WX)-F0,p=[],i;
+    for(i=0;i<3;i++)p.push(IG_X[i]*IG_W[i]*gap/WX);return{gap:gap,p:p};}
+  function drawIG(){
+    var a=+document.getElementById("alpha").value/100,r=igAt(a),full=igAt(1);
+    document.getElementById("alphaVal").textContent=Math.round(a*100)+"%";
+    document.getElementById("igTot").textContent=(r.p[0]+r.p[1]+r.p[2]).toFixed(4);
+    document.getElementById("igGap").textContent=r.gap.toFixed(4);
+    var W=640,H=200,L=40,R=12,T=14,Bm=34,pw=W-L-R,ph=H-T-Bm,i;
+    var X=function(t){return L+t*pw;},Y=function(v){return T+ph-v*ph;},s2=[],pts=[],fill=[];
+    for(i=0;i<=200;i++){var t=i/200;pts.push(X(t).toFixed(1)+","+Y(sig(t*WX)).toFixed(1));}
+    var na=Math.max(Math.round(a*200),0);
+    for(i=0;i<=na;i++){var t2=i/200;fill.push(X(t2).toFixed(1)+","+Y(sig(t2*WX)).toFixed(1));}
+    fill.push(X(a).toFixed(1)+","+Y(F0).toFixed(1));fill.push(X(0).toFixed(1)+","+Y(F0).toFixed(1));
+    s2.push('<polygon points="'+fill.join(" ")+'" fill="var(--chart-teal)" opacity="0.16"/>');
+    s2.push('<line x1="'+L+'" y1="'+Y(F0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(F0).toFixed(1)+'" stroke="var(--ink-faint)" stroke-dasharray="3 3"/>');
+    s2.push('<text class="axis" x="'+(W-R)+'" y="'+(Y(F0)+14).toFixed(1)+'" text-anchor="end">score at silence '+F0.toFixed(2)+'</text>');
+    for(var yt=0;yt<=1.0001;yt+=0.25){
+      s2.push('<text class="axis" x="'+(L-6)+'" y="'+(Y(yt)+3).toFixed(1)+'" text-anchor="end">'+yt.toFixed(2)+'</text>');
+      s2.push('<line x1="'+(L-3)+'" y1="'+Y(yt).toFixed(1)+'" x2="'+L+'" y2="'+Y(yt).toFixed(1)+'" stroke="var(--line)"/>');
+    }
+    s2.push('<polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--chart-blue)" stroke-width="2"/>');
+    s2.push('<line x1="'+X(a).toFixed(1)+'" y1="'+T+'" x2="'+X(a).toFixed(1)+'" y2="'+(T+ph)+'" stroke="var(--chart-teal)" stroke-width="1.5"/>');
+    s2.push('<circle cx="'+X(a).toFixed(1)+'" cy="'+Y(sig(a*WX)).toFixed(1)+'" r="4" fill="var(--chart-teal)"/>');
+    s2.push('<line x1="'+L+'" y1="'+(T+ph)+'" x2="'+(W-R)+'" y2="'+(T+ph)+'" stroke="var(--line)"/>');
+    s2.push('<text class="axis" x="'+L+'" y="'+(T+ph+16)+'">silence</text>');
+    s2.push('<text class="axis" x="'+(W-R)+'" y="'+(T+ph+16)+'" text-anchor="end">the real recording</text>');
+    s2.push('<text class="axis" x="'+L+'" y="'+(T+ph+28)+'">model score for “Angry” along the path</text>');
+    document.getElementById("igCurve").innerHTML=s2.join("");
+    var mx=Math.max(full.p[0],full.p[1],full.p[2]),bs=[];
+    for(i=0;i<3;i++){
+      bs.push('<div class="barrow"><div class="barlab">'+IG_LAB[i]
+        +'<div class="bartrack"><div class="barfill" style="width:'+(r.p[i]/mx*100).toFixed(1)+'%;background:var(--chart-teal)"></div></div>'
+        +(a<0.995?'<div class="bartrack" style="margin-top:3px"><div class="barfill" style="width:'+(full.p[i]/mx*100).toFixed(1)+'%;background:var(--ink-faint)"></div></div>':'')
+        +'</div><div class="barval">'+r.p[i].toFixed(3)+'</div></div>');
+    }
+    bs.push('<p class="note">'+(a<0.995
+      ?'Teal: attribution collected so far. Grey beneath: where it ends up once the dial reaches the full recording.'
+      :'The dial is at the full recording, so these are the final attributions.')+'</p>');
+    document.getElementById("igBars").innerHTML=bs.join("");
+  }
+  document.getElementById("alpha").oninput=drawIG;
+
+  drawRec(); tally.n=0; tally.m=0; document.getElementById("recTally").textContent="";
+  run(300);
+  runInjection(0);
+  drawQuad();
+  drawShap();
+  drawIG();
+})();</script>
+<script>
+(function(){
+  "use strict";
+  var data={"strata":["ERDMA Angry","ERDMA Happy","ERDMA Neutral","ERDMA Sad","KEDAS Angry","KEDAS Happy","KEDAS Neutral","KEDAS Sad","SAUDI Angry","SAUDI Happy","SAUDI Neutral","SAUDI Sad","YSED Angry","YSED Happy","YSED Neutral","YSED Sad"],"s":"0000000000000000000000000000000000000000000000001111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222333333333333333333333333333333333333333333333333333344444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444455555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555566666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777888888888899999aaaaabbbbbcccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffffffffffffffffffffffffffffffffffffff","a":"200222000200222220022000222220022222220202222222022222222202222221120222122121111110000000022222220220002000002000000222220000000000000000000022220102222222222222022222222000200000000200102122102202222222322222223322232322222202232332323202222323222220332223220222222222233032220322220202220022202333232022322233232222222222302202222222202222322222223213212332232222122313222322222202222332222223032232222303232322332202322233223230222233322223210212233321222222322032032323222220223232222222223232333333231333223223332323201330223322330332322323212132230321333331313113033123333013323030231002323222331331333233222233222303032032233333313231330033103123331113111031313131313131333301301313133100333010030133301132333313303333133333333133123331033111311233131011132213131313111201031003320011311111111100020211111100000000000000000000000000000000000000000000000121111100111110110111101101111111110011010110000000000000000010000000100000000000000000000000000000111010000000000001101100000011001000","b":"311112111203312310213121111201120321130131011313111111011331131111332011211011111113333331011111111111131311311120111101111113121131111113011131111131121101111111101130111312211111111111131113321213303230101020031321033231233301003133101010131201000110021030123223232011011311111111310100111111011103110110213313031230000000101201301013103211001011110113113310021100221332333202030000001110313000131001203210101211300001310130013031102131110110011033231103131210000110131310110331133102113110133110303301010112300130100033033013331201031233313320023030131230033121111310113101113300111301111100303312303010333000302112013310310110101111021223031200130002330333300110023000001033310011303310011021013032032000133030000000130110331111301313123000311032200031013000111113320131313122110120011031310211100203020101133001011111331131201113112111321212121113111111131111103113111033031111131111111111111111131111111013111231101111111113121211111111111310311110313111111111111131131111111311011111131111"};
+  var names=['Loudness change','Pitch movement','Spectral change','Voicing transition'];
+  var shortNames=['Loudness','Pitch','Spectral','Voicing'];
+  var allN=data.s.length;
+  function corpusOf(i){return data.strata[parseInt(data.s[i],36)].split(' ')[0];}
+  function pct(n,d){return (100*n/d).toFixed(1)+'%';}
+  function drawCorpus(corpus){
+    var aa=[0,0,0,0],bb=[0,0,0,0],n=0,same=0;
+    for(var i=0;i<allN;i++){
+      if(corpus!=='ALL' && corpusOf(i)!==corpus)continue;
+      n++;var ai=+data.a[i],bi=+data.b[i];aa[ai]++;bb[bi]++;if(ai===bi)same++;
+    }
+    document.getElementById('resultN').textContent=n+' matched recordings';
+    function drawRows(holder,arr){
+      var h='';for(var j=0;j<4;j++){
+        h+='<div class="result-row"><span class="result-label">'+shortNames[j]+'</span><span class="result-rail"><span class="result-fill" data-width="'+(100*arr[j]/n).toFixed(2)+'" style="display:block"></span></span><span class="result-pct">'+pct(arr[j],n)+'</span></div>';
+      }
+      document.getElementById(holder).innerHTML=h;
+    }
+    drawRows('shapResults',aa);drawRows('igResults',bb);
+    var ai=aa.indexOf(Math.max.apply(null,aa)),bi=bb.indexOf(Math.max.apply(null,bb));
+    document.getElementById('shapLeader').textContent=pct(aa[ai],n);
+    document.getElementById('igLeader').textContent=pct(bb[bi],n);
+    document.getElementById('shapLeaderName').textContent='Most often labeled '+names[ai].toLowerCase()+' ('+aa[ai]+' of '+n+')';
+    document.getElementById('igLeaderName').textContent='Most often labeled '+names[bi].toLowerCase()+' ('+bb[bi]+' of '+n+')';
+    var messages={
+      'ALL':'Pooled results: TreeSHAP favors spectral change ('+pct(aa[2],n)+'), whereas IG favors pitch movement ('+pct(bb[1],n)+'). Their per-recording agreement is '+pct(same,n)+'—which needs a null comparison.',
+      'KEDAS':'In KEDAS, TreeSHAP frequently selects spectral change or voicing, while IG is spread across pitch, loudness and voicing. KEDAS contributes '+n+' pairs, so it strongly influences pooled totals.',
+      'ERDMA':'In ERDMA, TreeSHAP most often selects spectral change, while IG most often selects pitch movement. The matched sample is '+n+' recordings.',
+      'YSED':'In YSED, TreeSHAP strongly favors loudness change, while IG strongly favors pitch movement. This differs from the pooled pattern for TreeSHAP.',
+      'SAUDI':'SAUDI has only '+n+' retained pairs, so these descriptive percentages are unstable and must not be overinterpreted.'
+    };
+    document.getElementById('corpusResultInsight').textContent=messages[corpus];
+    requestAnimationFrame(function(){document.querySelectorAll('.result-fill').forEach(function(el){el.style.width=el.dataset.width+'%';});});
+  }
+  document.getElementById('resultCorpus').addEventListener('change',function(){drawCorpus(this.value);});
+  drawCorpus('ALL');
+
+  var playing=false,animId=0,alpha=document.getElementById('alpha'),playButton=document.getElementById('igPlay');
+  function stopPlay(){playing=false;cancelAnimationFrame(animId);playButton.textContent='▶ Play explanation';}
+  playButton.addEventListener('click',function(){
+    if(playing){stopPlay();return;}
+    playing=true;playButton.textContent='❚❚ Pause animation';
+    var start=null,from=+alpha.value;
+    if(from>=100){from=0;alpha.value=0;alpha.dispatchEvent(new Event('input'));}
+    function advance(now){
+      if(!playing)return;
+      if(start===null)start=now;
+      var t=Math.min((now-start)/2600,1);
+      alpha.value=Math.min(100,Math.round(from+(100-from)*(t*t*(3-2*t))));
+      alpha.dispatchEvent(new Event('input'));
+      if(t<1)animId=requestAnimationFrame(advance);else stopPlay();
+    }
+    animId=requestAnimationFrame(advance);
+  });
+  document.getElementById('igSilence').addEventListener('click',function(){stopPlay();alpha.value=0;alpha.dispatchEvent(new Event('input'));});
+  document.getElementById('igFull').addEventListener('click',function(){stopPlay();alpha.value=100;alpha.dispatchEvent(new Event('input'));});
+  alpha.addEventListener('pointerdown',stopPlay);
+
+  document.documentElement.classList.add('js');
+  var sections=Array.prototype.slice.call(document.querySelectorAll('section'));
+  var slides=[document.querySelector('.hero')].concat(sections);
+  var activeIndex=0,presenting=false;
+  var progress=document.getElementById('scrollProgress');
+  function progressUpdate(){
+    var h=document.documentElement, scrolled=h.scrollTop||document.body.scrollTop, max=h.scrollHeight-innerHeight;
+    progress.style.width=(max>0?100*scrolled/max:0)+'%';
+    var current='';sections.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.48)current=s.id;});
+    document.querySelectorAll('#navLinks a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+current);});
+  }
+  addEventListener('scroll',progressUpdate,{passive:true});progressUpdate();
+  if('IntersectionObserver' in window){
+    var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('inview');observer.unobserve(entry.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    sections.forEach(function(s){observer.observe(s);});
+  }else{sections.forEach(function(s){s.classList.add('inview');});}
+  function showSlide(i){activeIndex=Math.max(0,Math.min(slides.length-1,i));slides.forEach(function(s,j){s.classList.toggle('active-presentation',j===activeIndex);});document.getElementById('slidePosition').textContent=(activeIndex+1)+' / '+slides.length;slides[activeIndex].scrollTop=0;document.getElementById('slidePrev').disabled=activeIndex===0;document.getElementById('slideNext').disabled=activeIndex===slides.length-1;}
+  function togglePresent(on){
+    presenting=on;document.body.classList.toggle('presenting',on);document.getElementById('presentBtn').textContent=on?'✕ Exit':'◫ Present';
+    if(on){var hash=location.hash.slice(1),idx=slides.findIndex(function(sl){return sl.id===hash;});showSlide(idx>=0?idx:0);}
+    else{slides.forEach(function(s){s.classList.remove('active-presentation');});}
+  }
+  document.getElementById('presentBtn').addEventListener('click',function(){togglePresent(!presenting);});
+  document.getElementById('presentExit').addEventListener('click',function(){togglePresent(false);});
+  document.getElementById('slidePrev').addEventListener('click',function(){showSlide(activeIndex-1);});
+  document.getElementById('slideNext').addEventListener('click',function(){showSlide(activeIndex+1);});
+  addEventListener('keydown',function(e){
+    if(!presenting)return;
+    if(e.target && e.target.closest('input,select,textarea,button,[contenteditable]') && e.key!=='Escape')return;
+    if(e.key==='Escape'){togglePresent(false);e.preventDefault();return;}
+    if(['ArrowRight','PageDown'].includes(e.key)){showSlide(activeIndex+1);e.preventDefault();}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){showSlide(activeIndex-1);e.preventDefault();}
+  });
+})();
+</script>
+<script>(()=>{'use strict';
+const $=id=>document.getElementById(id), fmt=(x,n=2)=>Number(x).toFixed(n), sign=x=>(x>=-1e-9?'+':'−')+fmt(Math.abs(x)), C={teal:'#18734c',blue:'#245e9b',pink:'#b3323b',muted:'#64748b',text:'#142b45',bg:'#f1f4f7',amber:'#d17808',ig:'#007f83',purple:'#6344a5'};
+const tx=(x,y,s,cls='lbl',anchor='middle',extra='')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+const line=(x,y,X,Y,color=C.muted,w=1.4,extra='')=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
+const rect=(x,y,w,h,fill,stroke='none',rx=6)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}"/>`;
+const path=(pts,col,w=1.7,extra='')=>`<polyline points="${pts.map(p=>p.map(v=>fmt(v,2)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${extra}/>`;
+const players=['L','P','S'], perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]], sample=[1,1,0];
+function model(x){return (x[0]===0?.1:x[1]===0?.3:.7)+(x[2]===0?-.1:.2)}
+const ref=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
+function coalition(s){let r=ref.filter(x=>s.every(j=>x[j]===sample[j]));return r.reduce((a,x)=>a+model(x),0)/r.length}
+const rows=perms.map(p=>{let s=[],d=[0,0,0];p.forEach(j=>{let a=coalition(s);s.push(j);d[j]=coalition(s)-a});return d});
+const phi=players.map((_,i)=>rows.reduce((s,r)=>s+r[i],0)/6), base=coalition([]), final=model(sample);
+function tree(active){let s='';function node(x,y,w,label,on=false){return rect(x-w/2,y-12,w,24,on?'#e3f2e9':C.bg,on?C.teal:C.muted)+tx(x,y+4,label,'lbl')}
+function edge(x,y,X,Y,on){s+=line(x,y+12,X,Y-12,on?C.teal:C.muted,on?2.8:1.2,on?'class="flow"':'')}
+s+=tx(117,13,'Tree A · interaction','subtxt')+tx(309,13,'Tree B · spectral','subtxt');
+edge(116,35,49,88,false);edge(116,35,174,88,active);edge(174,88,132,143,false);edge(174,88,218,143,active);edge(309,35,270,88,active);edge(309,35,350,88,false);
+s+=node(116,35,100,'Loudness?',active)+node(49,88,66,'+0.10')+node(174,88,76,'Pitch?',active)+node(132,143,68,'+0.30')+node(218,143,68,'+0.70',active)+node(309,35,96,'Spectral?',active)+node(270,88,66,'−0.10',active)+node(350,88,66,'+0.20');
+s+=tx(60,58,'low','subtxt')+tx(175,58,'high','subtxt')+tx(124,114,'low','subtxt')+tx(221,114,'high','subtxt')+tx(265,59,'low','subtxt')+tx(356,59,'high','subtxt');
+s+=rect(20,168,350,34,'#f1f4f7')+tx(195,189,active?'Selected leaves: +0.70 − 0.10 = +0.60':'Input: loudness HIGH · pitch HIGH · spectral LOW','lbl');return s}
+function waterfall(n){let s='', ymin=0,ymax=.85, Y=v=>154-v/ymax*126;[0,.2,.4,.6,.8].forEach(v=>{s+=line(40,Y(v),378,Y(v),'#d5dce4',1)+tx(33,Y(v)+3,fmt(v,1),'axis','end')});let cur=base;const xs=[66,135,202,269,342];s+=rect(xs[0]-18,Y(base),36,154-Y(base),C.blue)+tx(xs[0],Y(base)-6,fmt(base),'lbl');
+for(let i=0;i<3;i++){let next=cur+phi[i];s+=line(xs[i]+18,Y(cur),xs[i+1]-18,Y(cur),C.muted,1,'stroke-dasharray="3 3"');if(i<n){s+=rect(xs[i+1]-18,Y(Math.max(cur,next)),36,Math.abs(Y(next)-Y(cur)),phi[i]>0?C.teal:C.pink)+tx(xs[i+1],Y(Math.max(cur,next))-6,sign(phi[i]),'lbl');cur=next}else{s+=rect(xs[i+1]-18,Y(cur)-2,36,4,'#e8edf2')}}
+if(n===3){s+=line(xs[3]+18,Y(cur),xs[4]-18,Y(cur),C.muted,1,'stroke-dasharray="3 3"')+rect(xs[4]-18,Y(final),36,154-Y(final),C.blue)+tx(xs[4],Y(final)-6,fmt(final),'lbl')}
+['Reference','Loudness','Pitch','Spectral','Final'].forEach((t,i)=>s+=tx(xs[i],172,t,'axis'));return s}
+function renderSH(step){$('shAnimTree').innerHTML=tree(step>=1);let n=Math.max(0,Math.min(6,step-1)),avg=step>=8;let h=['Order','L','P','S'].map(t=>`<span class="head">${t}</span>`).join('');perms.forEach((p,i)=>{let state=i>=n?'pending':(i===n-1&&!avg?'current':'');h+=`<span class="${state}">${p.map(j=>players[j]).join('→')}</span>`+rows[i].map(v=>`<span class="${state} ${i<n&&v<0?'neg':''}">${i<n?sign(v):'—'}</span>`).join('')});h+=`<span class="avg">Average</span>`+phi.map(v=>`<span class="avg ${v<0?'neg':''}">${avg?sign(v):'—'}</span>`).join('');$('shAnimTable').innerHTML=h;let k=Math.max(0,Math.min(3,step-8));$('shAnimWater').innerHTML=waterfall(k);$('shAnimBase').textContent=fmt(base);$('shAnimScore').textContent=step>=1?fmt(final):'—';$('shAnimSum').textContent=avg?sign(phi.reduce((a,b)=>a+b,0)):'—';let msg;if(step===0)msg='<b>Start with a reference.</b> A toy ensemble receives three binary acoustic descriptors. Its average score over eight equally likely inputs is 0.35.';else if(step===1)msg='<b>Predict first.</b> Follow the highlighted paths. The model adds the selected leaf scores: 0.70 − 0.10 = 0.60. This is a toy score, not an Angry probability.';else if(step<=7){const p=perms[n-1];msg=`<b>Order ${n} of 6:</b> ${p.map(j=>['loudness','pitch','spectral'][j]).join(' → ')}. Reveal features one by one; average over unrevealed binary inputs. The score changes sum to +0.25.`}else if(step===8)msg='<b>Average all six orders.</b> Loudness contributes +0.25, pitch +0.15, and spectral −0.15. These are exact Shapley values for this toy ensemble and reference.';else if(step<11)msg=`<b>Build the waterfall.</b> Add ${['loudness','pitch'][step-9]} to the reference. This display order is not the execution order of TreeSHAP.`;else msg='<b>Check additivity.</b> 0.35 + 0.25 + 0.15 − 0.15 = 0.60. TreeSHAP efficiently computes these values for real tree models without enumerating all orders.';$('shAnimNarr').innerHTML=msg}
+const W=[1.2,2.5,.4], X=[.8,.6,.9], z=W.reduce((s,w,i)=>s+w*X[i],0), sig=x=>1/(1+Math.exp(-x));
+function integrate(a,N=64){let grad=0;for(let k=0;k<N;k++){let p=sig(a*(k+.5)/N*z);grad+=p*(1-p)*a/N}return W.map((w,i)=>X[i]*w*grad)}
+function wave(a){let s='';const centers=[46,46,111];for(let j=0;j<3;j++){const left=13+j*125; s+=rect(left,20,120,111,'#f1f4f7');s+=tx(left+60,34,['Early','Middle','Late'][j],'subtxt');s+=line(left+3,83,left+117,83,'#d5dce4',1);let pts=Array.from({length:120},(_,i)=>[left+3+i*114/119,83-a*X[j]*37*Math.sin(i*.65)*Math.sin(Math.PI*i/119)]);s+=path(pts,C.ig,2.2);s+=tx(left+60,121,'x = '+fmt(a*X[j]),'axis')};return s}
+function gradPlot(a){let s='',xx=t=>42+t*332,yy=v=>138-v*410;[0,.1,.2,.3].forEach(v=>s+=line(42,yy(v),374,yy(v),'#d5dce4',1)+tx(35,yy(v)+3,fmt(v,1),'axis','end'));let pts=Array.from({length:101},(_,i)=>{let t=i/100,p=sig(t*z);return [xx(t),yy(p*(1-p))]});s+=path(pts,C.purple,2.3);for(let k=0;k<64;k++){let t=(k+.5)/64*a,p=sig(t*z);if(a>0)s+=`<circle cx="${xx(t)}" cy="${yy(p*(1-p))}" r="2.1" fill="${C.amber}"/>`};s+=line(xx(a),12,xx(a),138,C.ig,2,'stroke-dasharray="4 4"')+tx(42,155,'α = 0','axis','start')+tx(374,155,'α = 1','axis','end');return s}
+function attrPlot(a,show){let v=integrate(a),full=integrate(1),s='';for(let j=0;j<3;j++){let x=13+j*125,p=v[j]/Math.max(...full),q=full[j]/Math.max(...full);s+=rect(x,20,120,62,'#f1f4f7')+rect(x+8,28,104,28,show?`rgba(0,110,120,${.08+.92*p})`:'#e8edf2')+rect(x+8,62,104,5,'#e8edf2')+rect(x+8,62,104*(show?p:0),5,C.ig)+tx(x+60,96,['Early','Middle','Late'][j],'axis')+tx(x+60,113,show?fmt(v[j],4):'—','lbl')};return s}
+function renderIG(step){const a=step===0?0:step<=9?(step-1)/8:1, show=step>=2, v=integrate(a), gap=sig(a*z)-.5,sum=v.reduce((s,x)=>s+x,0);$('igAnimWave').innerHTML=wave(a);$('igAnimGrad').innerHTML=gradPlot(a);$('igAnimAttr').innerHTML=attrPlot(a,show);$('igAnimAlpha').textContent=fmt(a);$('igAnimGap').textContent=fmt(gap,4);$('igAnimSum').textContent=show?fmt(sum,4):'0.0000';let msg;if(step===0)msg='<b>Choose a reference.</b> The three toy input values start at zero, like a silence baseline. The toy target-class score is 0.50.';else if(step===1)msg='<b>Define a straight path.</b> x(α) = αx. At each point, evaluate the model gradient with respect to each input, not just the change in the waveform.';else if(step<=9)msg=`<b>Probe and integrate (α = ${fmt(a)}).</b> The purple curve shows the shared sigmoid derivative σ′(zα); each input gradient is wᵢ times this curve. Orange points show midpoint sampling. The cumulative attribution uses 64 midpoint evaluations over [0, α].`;else if(step===10)msg='<b>Final temporal attribution.</b> At α = 1, the middle input has the largest attribution. Heatmap colors encode computed toy attributions, not loudness or waveform amplitude.';else msg=`<b>Completeness check.</b> F(x) − F(0) = ${fmt(gap,6)}; ΣIG = ${fmt(sum,6)}. Absolute numerical residual = ${Math.abs(gap-sum).toExponential(2)}. Real XLS-R requires its own convergence checks.`;$('igAnimNarr').innerHTML=msg}
+function controller(prefix,max,render){const range=$(prefix+'Range'), play=$(prefix+'Play'), prev=$(prefix+'Prev'),next=$(prefix+'Next'),speed=$(prefix+'Speed'), status=$(prefix+'Status'), reset=$(prefix+'Replay');let step=0,timer=null;function stop(){clearInterval(timer);timer=null;play.textContent='▶ Play';play.setAttribute('aria-pressed','false')}function update(v){step=Math.max(0,Math.min(max,Number(v)));range.value=step;status.textContent=`Step ${step+1} / ${max+1}`;prev.disabled=step===0;next.disabled=step===max;render(step);if(step===max)stop()}function start(){if(timer){stop();return}if(step===max)update(0);play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');timer=setInterval(()=>update(step+1),1700/Number(speed.value))}play.onclick=start;prev.onclick=()=>{stop();update(step-1)};next.onclick=()=>{stop();update(step+1)};reset.onclick=()=>{stop();update(0);start()};range.oninput=()=>{stop();update(range.value)};speed.onchange=()=>{if(timer){stop();start()}};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});const sec=range.closest('section');new IntersectionObserver(es=>{if(es.some(e=>!e.isIntersecting))stop()},{threshold:0}).observe(sec);update(0)}
+controller('shA',11,renderSH);controller('igA',11,renderIG);
+})();
+</script></body></html>
