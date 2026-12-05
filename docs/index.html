@@ -391,6 +391,8 @@ input[type=range]{accent-color:var(--blue) !important}
 .science-legend{display:flex;flex-wrap:wrap;gap:.45rem 1rem;font:500 .78rem/1.4 Arial,sans-serif;color:#334155}.science-legend span{display:inline-flex;align-items:center;gap:6px}.science-legend i{display:inline-block;flex-shrink:0;width:12px;height:12px}
 .legend i{background:var(--chart-blue)!important}.legend i.pink{background:var(--chart-teal)!important}
 
+
+.paper-evidence-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #ddd;padding-top:12px;margin-top:8px}.paper-evidence-links strong{font-size:.85rem;color:#98385f}.paper-evidence-links a,.paper-gallery-link{font:600 .83rem Arial,sans-serif;color:#98385f;background:#fff;border:1px solid #c9b2bf;padding:8px 11px;text-decoration:none;display:inline-block;border-radius:2px}.paper-evidence-links a:hover,.paper-gallery-link:hover{background:#f8edf2}.paper-inline-fig{max-width:100%;height:auto;display:block;margin:12px auto;border:1px solid #ddd}.paper-inline summary{font-weight:bold;color:#98385f;cursor:pointer}
 </style>
 <style>/* Self-contained animation lab */
 .animlab{border:1px solid #ddd3d9;border-radius:24px;background:radial-gradient(ellipse at 0 0,#f8edf2 0,transparent 55%),#ffffff;color:#142b45;padding:clamp(14px,2.3vw,28px);font-family:var(--display);display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 44px #eadfe5;min-width:0}
@@ -609,7 +611,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <body>
 <nav aria-label="Presentation navigation" class="site-nav">
 <div class="navinner"><a class="brand" href="#top"><span aria-hidden="true" class="brand-icon"></span><span>Reliable XAI <span class="pink">/</span> Arabic SER</span></a>
-<div class="navlinks" id="navLinks"><a href="#background">Background</a><a href="#motivation">Motivation</a><a href="#method">Pipeline</a><a href="#treeshap">TreeSHAP</a><a href="#ig">IG</a><a href="#results">Results</a><a href="#null">Null control</a><a href="#takeaway">Takeaway</a></div>
+<div class="navlinks" id="navLinks"><a href="#background">Background</a><a href="#motivation">Motivation</a><a href="#method">Pipeline</a><a href="#treeshap">TreeSHAP</a><a href="#ig">IG</a><a href="#results">Results</a><a href="#null">Null control</a><a href="#takeaway">Takeaway</a><a href="paper_figures.html">Paper figures</a></div>
 <div class="navtools"><button class="ghost" id="presentBtn" type="button">◫ Present</button></div></div>
 <div class="progress-line"><div id="scrollProgress"></div></div>
 </nav>
@@ -641,7 +643,7 @@ input[type=range]{accent-color:var(--blue) !important}
 </div>
 <div class="insight blue">Prediction answers <strong>“What emotion?”</strong> Explainability asks <strong>“What evidence influenced the prediction?”</strong> An accurate prediction does not automatically mean its explanation is stable or reliable.</div>
 <div class="pills"><span class="pill">4 Arabic corpora</span><span class="pill">4 emotion classes</span><span class="pill">2 AI representations</span><span class="pill">1 common evaluation</span></div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig05">Figure 5 · Measured acoustics</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="reveal" data-slide-label="Motivation" id="motivation">
 <div class="wrap">
@@ -671,7 +673,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <div class="panel"><div class="branch-h"><span class="tag a">Path B</span><h3>Waveform representation</h3></div><div class="arch-step"><span>WAV</span> <b class="arch-arrow">→</b> <span>XLS-R</span> <b class="arch-arrow">→</b> <span>IG</span></div><p><strong>Question:</strong> Which audio samples or time intervals affect this model output?</p><p class="note">The study uses an XLS-R 300M representation with a frozen encoder and a trained linear probe.</p></div>
 </div>
 <div class="insight">To compare <strong>“which acoustic property”</strong> with <strong>“which part of time”</strong>, we need a common concept-mapping step. Without it, two different explanation types cannot be compared fairly.</div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig01">Figure 1 · Original methodology</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="reveal" data-slide-label="What is TreeSHAP?" id="treeshap">
 <div class="wrap wide">
@@ -692,7 +694,7 @@ input[type=range]{accent-color:var(--blue) !important}
 </div></details>
 
 <div class="insight blue"><strong>TreeSHAP output in this study:</strong> 88 eGeMAPS descriptor contributions, which are later summarized into operational acoustic concept groups for comparison with IG. The full experiment is not this three-feature toy example.</div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig02">Figure 2 · Acoustic vs model evidence</a><a href="paper_figures.html#fig03">Figure 3 · Feature rankings</a><a href="paper_figures.html#fig04">Figure 4 · SHAP beeswarms</a><a href="paper_figures.html#tableVI">Table VI · Family shares</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="reveal" data-slide-label="What is IG?" id="ig">
 <div class="wrap wide">
@@ -708,7 +710,7 @@ input[type=range]{accent-color:var(--blue) !important}
 </div></details>
 
 <div class="insight blue"><strong>What IG returns:</strong> attributions over audio samples or time. It does <em>not</em> directly say “pitch” or “loudness”; those words require a separate, imperfect acoustic concept bridge.</div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig06">Figure 6 · IG atlas</a><a href="paper_figures.html#fig07">Figure 7 · Correct vs incorrect</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="reveal" data-slide-label="IG reliability check" id="validity">
 <div class="wrap wide">
@@ -721,7 +723,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <p class="note">Mechanism illustration, not recorded XLS-R gradients. The horizontal axis is logarithmic. Select adaptive spacing to put many integration points close to silence, where the illustrative score changes rapidly.</p>
 </div>
 <div class="insight green">A failure of the <em>fixed numerical approximation</em> is not evidence that IG as a method is inherently invalid. This checkpoint matters because explanation comparisons should use numerically credible maps.</div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#tableVIII">Table VIII · IG completeness</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="reveal" data-slide-label="Concept bridge" id="bridge">
 <div class="wrap wide">
@@ -735,7 +737,7 @@ input[type=range]{accent-color:var(--blue) !important}
 </tbody></table></div>
 <div class="insight">These four labels are <strong>researcher-designed comparison proxies</strong>. The 39 listed descriptors are those in the four displayed comparison groups, not all 88 eGeMAPS inputs. Matching labels would show agreement under this mapping—not validated identity of what both networks truly “heard”.</div>
 <div class="rig"><div class="rig-head"><h3 id="recTitle">Explore a paired recording from the study</h3><span class="verdict no" id="recVerdict">—</span></div><div class="rec"><div class="reccell"><span class="k">Corpus</span><span class="v" id="recCorpus">—</span></div><div class="reccell"><span class="k">True emotion</span><span class="v" id="recEmotion">—</span></div><div class="reccell" style="border-color:var(--chart-blue)"><span class="k">TreeSHAP concept</span><span class="v" id="recShap" style="color:var(--chart-blue)">—</span></div><div class="reccell" style="border-color:var(--chart-teal)"><span class="k">IG concept</span><span class="v" id="recIg" style="color:var(--chart-teal)">—</span></div></div><div class="ctrls"><button id="recDraw">Draw another paired recording</button><button class="ghost" id="recDraw10">Draw 10 and tally</button><span class="small sub mono" id="recTally"></span></div><p class="note">The encoded source supplies 996 paired concept labels. Both emotion classifiers were correct on these retained pairs. Individual displayed labels are source data, not the toy diagrams above.</p></div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig10">Figure 10 · Actual YSED paired example</a><a href="paper_figures.html">All paper figures →</a></div><details class="paper-inline"><summary>Show original paper figure here</summary><a href="paper_figures.html#fig10"><img class="paper-inline-fig" src="figures/fig10.png" alt="Original manuscript fig10" loading="lazy"></a><p class="note">Click the figure to read its interpretation and original caption.</p></details></div>
 </section>
 <section class="reveal" data-slide-label="TreeSHAP vs IG results" id="results">
 <div class="wrap">
@@ -748,7 +750,7 @@ input[type=range]{accent-color:var(--blue) !important}
 </div>
 <div class="panel"><span class="kicker">How to interpret this pattern</span><p class="anecdote" id="corpusResultInsight">TreeSHAP often chooses spectral change, while IG often chooses pitch movement—but frequency alone does not establish whether their per-recording choices match.</p><p class="note">Change the corpus selector to see how these distributions vary. KEDAS contributes many more matched pairs than SAUDI, so the pooled percentages should not be treated as a universal cross-corpus pattern.</p></div>
 <div class="insight blue">The next question is <strong>not</strong> “Do these two bar charts look different?” It is <strong>“On the same recording, do the two labels match more often than chance, after accounting for corpus and emotion?”</strong></div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig09">Figure 9 · Four-corpus findings</a><a href="paper_figures.html#fig02">Figure 2 · KEDAS comparison</a><a href="paper_figures.html">All paper figures →</a></div><details class="paper-inline"><summary>Show original paper figure here</summary><a href="paper_figures.html#fig09"><img class="paper-inline-fig" src="figures/fig09.png" alt="Original manuscript fig09" loading="lazy"></a><p class="note">Click the figure to read its interpretation and original caption.</p></details></div>
 </section>
 <section class="reveal" data-slide-label="Null-controlled comparison" id="null">
 <div class="wrap wide">
@@ -773,7 +775,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <p class="note">The browser reruns permutations on the 996 encoded concept pairs. The exact simulation result varies with random shuffles. The paper reports <strong>two-sided p = 0.9586</strong> using 20,000 shuffles. A large p value does not prove that the underlying models use different acoustic mechanisms; it means these mapped labels provide no evidence of beyond-chance paired agreement.</p>
 </div>
 <div class="insight">The observed <strong>19.78%</strong> is almost the same as the null expectation of about <strong>19.87%</strong>. Under this operational concept mapping, there is <strong>no detected above-chance alignment</strong> between TreeSHAP and IG explanations.</div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#fig08">Figure 8 · Excess agreement</a><a href="paper_figures.html#tableS4">Table S4 · Stratum tests</a><a href="paper_figures.html">All paper figures →</a></div><details class="paper-inline"><summary>Show original paper figure here</summary><a href="paper_figures.html#fig08"><img class="paper-inline-fig" src="figures/fig08.png" alt="Original manuscript fig08" loading="lazy"></a><p class="note">Click the figure to read its interpretation and original caption.</p></details></div>
 </section>
 <section class="reveal" data-slide-label="Why trust the test?" id="confidence">
 <div class="wrap wide">
@@ -784,7 +786,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <div class="rig"><h3>Inject agreement on purpose</h3><p class="small sub">Artificially copy some TreeSHAP labels onto the IG side, then repeat the shuffled comparison.</p><div class="readout"><div><div class="v v-obs mono" id="injObs">—</div><div class="k">Observed</div></div><div><div class="v v-null mono" id="injNull">—</div><div class="k">Shuffled mean</div></div><div><div class="v mono" id="injExc">—</div><div class="k">Excess</div></div><div><div class="v mono" id="injVerdict">—</div><div class="k">Over threshold?</div></div></div><svg aria-label="Injection demonstration comparing observed and shuffled agreement" id="injBar" role="img" viewbox="0 0 640 86"></svg><div class="slider-row"><label for="inj">Share with planted agreement: <span class="mono" id="injVal">0%</span></label><input id="inj" max="20" min="0" step="1" type="range" value="0"/></div><p class="note">Stochastic illustration, based on real label pairs. “Over threshold” tests the paper's 2.7 percentage-point minimum detectable excess, not a new formal p-value for this slider run.</p></div>
 <div class="rig"><h3>How high could agreement ever go?</h3><p class="small sub">Different label frequencies constrain the maximum possible match rate, even if pairing were optimal.</p><svg aria-label="Observed agreement relative to chance and attainable ceiling" id="scale" role="img" viewbox="0 0 640 128"></svg><div class="readout"><div><div class="v mono" id="chanceV">—</div><div class="k">Chance</div></div><div><div class="v v-obs mono">19.78%</div><div class="k">Observed</div></div><div><div class="v mono" id="ceilV">—</div><div class="k">Attainable ceiling</div></div></div><p class="note">The ceiling is calculated using concept label marginals within corpus × emotion groups. It is an upper bound under this pairing constraint, not a measured performance score.</p></div>
 </div>
-</div>
+<div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#tableIX">Table IX · Positive controls</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <section class="story-end reveal" data-slide-label="Conclusion" id="takeaway">
 <div class="wrap">
@@ -806,7 +808,7 @@ input[type=range]{accent-color:var(--blue) !important}
 <details><summary>Stratified permutation test and p-value</summary><p>Shuffle pairings inside each corpus × emotion group to build a chance reference. A p-value measures how unusual the observed test statistic would be under the null; here a value near 0.96 is highly compatible with the null.</p></details>
 <details><summary>Minimum detectable effect (MDE)</summary><p>The paper describes a design sensitivity of 2.7 percentage points. Very small genuine effects may not have been detectably separated from chance.</p></details>
 <details><summary>Positive control / attainable ceiling</summary><p>Positive controls show the method recognizes known agreement. A ceiling bounds the match rate possible given fixed label proportions.</p></details>
-</div></div>
+</div><div class="paper-evidence-links"><strong>Original paper evidence</strong><a href="paper_figures.html#figS1">Figure S1 · Supplementary profiles</a><a href="paper_figures.html">All paper figures →</a></div></div>
 </section>
 <footer><div class="wrap footer-inner"><p class="small"><strong>Source:</strong> <em>Reliable Explainability Across Four Arabic Speech Emotion Corpora: A Null-Controlled Cross-Representation Comparison</em>. This interactive site uses the 996 concept-pair labels and summary results embedded in the uploaded original. Interactive method demonstrations are expressly illustrative.</p><p class="small">No tracking • No build tools • Works locally (optional online fonts)</p></div></footer>
 <div class="present-float" id="presentationControls"><button class="ghost" id="slidePrev" title="Previous section / left arrow">←</button><span id="slidePosition">1 / 14</span><button id="slideNext" title="Next section / right arrow">→</button><button class="ghost" id="presentExit" title="Exit presentation / Esc">✕</button></div>
